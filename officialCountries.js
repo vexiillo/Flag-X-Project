@@ -17,7 +17,7 @@ const eastAsiaCountries = [
 ];
 const southAsiaCountries = [
   { name: "Afghanistan", capital: "Kabul", flag: "https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_the_Taliban.svg" },
-  { name: "Bangladesh", capital: "Dhaka", flag: "https://upload.wikimedia.org/wikipedia/commons/f/f9/Flag_of_Bangladesh.svgh" },
+  { name: "Bangladesh", capital: "Dhaka", flag: "https://upload.wikimedia.org/wikipedia/commons/f/f9/Flag_of_Bangladesh.svg" },
   { name: "Bhutan", capital: "Thimphu", flag: "https://upload.wikimedia.org/wikipedia/commons/9/91/Flag_of_Bhutan.svg" },
   { name: "India", capital: "New Delhi", flag: "https://upload.wikimedia.org/wikipedia/en/4/41/Flag_of_India.svg" },
   { name: "Maldives", capital: "Malé", flag: "https://upload.wikimedia.org/wikipedia/commons/0/0f/Flag_of_Maldives.svg" },
@@ -199,30 +199,36 @@ const oceaniaCountries = [
 ];
 
 // --- AMERICAS ---
+// Amerika Utara dipecah jadi 3 cluster. subRegion tetap "North America & Caribbean"
+// (dipakai continentFlags), sedangkan `cluster` dipakai untuk memilih opsi yang sewilayah.
 const northAmericaCountries = [
+  { name: "Canada", capital: "Ottawa", flag: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Flag_of_Canada_%28Pantone%29.svg" },
+  { name: "Mexico", capital: "Mexico City", flag: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Flag_of_Mexico.svg" },
+  { name: "United States", capital: "Washington, D.C.", flag: "https://upload.wikimedia.org/wikipedia/en/a/a4/Flag_of_the_United_States.svg" }
+];
+const centralAmericaCountries = [
+  { name: "Belize", capital: "Belmopan", flag: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Flag_of_Belize.svg" },
+  { name: "Costa Rica", capital: "San José", flag: "https://upload.wikimedia.org/wikipedia/commons/b/bc/Flag_of_Costa_Rica_%28state%29.svg" },
+  { name: "El Salvador", capital: "San Salvador", flag: "https://upload.wikimedia.org/wikipedia/commons/3/34/Flag_of_El_Salvador.svg" },
+  { name: "Guatemala", capital: "Guatemala City", flag: "https://upload.wikimedia.org/wikipedia/commons/e/ec/Flag_of_Guatemala.svg" },
+  { name: "Honduras", capital: "Tegucigalpa", flag: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag_of_Honduras_%282022%E2%80%932026%29.svg/960px-Flag_of_Honduras_%282022%E2%80%932026%29.svg.png" },
+  { name: "Nicaragua", capital: "Managua", flag: "https://upload.wikimedia.org/wikipedia/commons/1/19/Flag_of_Nicaragua.svg" },
+  { name: "Panama", capital: "Panama City", flag: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Flag_of_Panama.svg" }
+];
+const caribbeanCountries = [
   { name: "Antigua and Barbuda", capital: "St. John's", flag: "https://upload.wikimedia.org/wikipedia/commons/8/89/Flag_of_Antigua_and_Barbuda.svg" },
   { name: "Bahamas", capital: "Nassau", flag: "https://upload.wikimedia.org/wikipedia/commons/9/93/Flag_of_the_Bahamas.svg" },
   { name: "Barbados", capital: "Bridgetown", flag: "https://upload.wikimedia.org/wikipedia/commons/e/ef/Flag_of_Barbados.svg" },
-  { name: "Belize", capital: "Belmopan", flag: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Flag_of_Belize.svg" },
-  { name: "Canada", capital: "Ottawa", flag: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Flag_of_Canada_%28Pantone%29.svg" },
-  { name: "Costa Rica", capital: "San José", flag: "https://upload.wikimedia.org/wikipedia/commons/b/bc/Flag_of_Costa_Rica_%28state%29.svg" },
   { name: "Cuba", capital: "Havana", flag: "https://upload.wikimedia.org/wikipedia/commons/b/bd/Flag_of_Cuba.svg" },
   { name: "Dominica", capital: "Roseau", flag: "https://upload.wikimedia.org/wikipedia/commons/c/c4/Flag_of_Dominica.svg" },
   { name: "Dominican Republic", capital: "Santo Domingo", flag: "https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_the_Dominican_Republic.svg" },
-  { name: "El Salvador", capital: "San Salvador", flag: "https://upload.wikimedia.org/wikipedia/commons/3/34/Flag_of_El_Salvador.svg" },
   { name: "Grenada", capital: "St. George's", flag: "https://upload.wikimedia.org/wikipedia/commons/b/bc/Flag_of_Grenada.svg" },
-  { name: "Guatemala", capital: "Guatemala City", flag: "https://upload.wikimedia.org/wikipedia/commons/e/ec/Flag_of_Guatemala.svg" },
   { name: "Haiti", capital: "Port-au-Prince", flag: "https://upload.wikimedia.org/wikipedia/commons/5/56/Flag_of_Haiti.svg" },
-  { name: "Honduras", capital: "Tegucigalpa", flag: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag_of_Honduras_%282022%E2%80%932026%29.svg/960px-Flag_of_Honduras_%282022%E2%80%932026%29.svg.png" },
   { name: "Jamaica", capital: "Kingston", flag: "https://upload.wikimedia.org/wikipedia/commons/0/0a/Flag_of_Jamaica.svg" },
-  { name: "Mexico", capital: "Mexico City", flag: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Flag_of_Mexico.svg" },
-  { name: "Nicaragua", capital: "Managua", flag: "https://upload.wikimedia.org/wikipedia/commons/1/19/Flag_of_Nicaragua.svg" },
-  { name: "Panama", capital: "Panama City", flag: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Flag_of_Panama.svg" },
   { name: "Saint Kitts and Nevis", capital: "Basseterre", flag: "https://upload.wikimedia.org/wikipedia/commons/f/fe/Flag_of_Saint_Kitts_and_Nevis.svg" },
   { name: "Saint Lucia", capital: "Castries", flag: "https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_Saint_Lucia.svg" },
   { name: "Saint Vincent and the Grenadines", capital: "Kingstown", flag: "https://upload.wikimedia.org/wikipedia/commons/6/6d/Flag_of_Saint_Vincent_and_the_Grenadines.svg" },
-  { name: "Trinidad and Tobago", capital: "Port of Spain", flag: "https://upload.wikimedia.org/wikipedia/commons/6/64/Flag_of_Trinidad_and_Tobago.svg" },
-  { name: "United States", capital: "Washington, D.C.", flag: "https://upload.wikimedia.org/wikipedia/en/a/a4/Flag_of_the_United_States.svg" }
+  { name: "Trinidad and Tobago", capital: "Port of Spain", flag: "https://upload.wikimedia.org/wikipedia/commons/6/64/Flag_of_Trinidad_and_Tobago.svg" }
 ];
 const southAmericaCountries = [
   { name: "Argentina", capital: "Buenos Aires", flag: "https://upload.wikimedia.org/wikipedia/commons/1/1a/Flag_of_Argentina.svg" },
@@ -262,7 +268,9 @@ export const officialCountriesRaw = [
   ...westernAfricaCountries.map(f => ({ source: "Wikimedia Commons", ...f, region: "Africa", subRegion: "Western Africa" })),
 
   // AMERICAS
-  ...northAmericaCountries.map(f => ({ source: "Wikimedia Commons", ...f, region: "Americas", subRegion: "North America & Caribbean" })),
+  ...northAmericaCountries.map(f => ({ source: "Wikimedia Commons", ...f, region: "Americas", subRegion: "North America & Caribbean", cluster: "North America" })),
+  ...centralAmericaCountries.map(f => ({ source: "Wikimedia Commons", ...f, region: "Americas", subRegion: "North America & Caribbean", cluster: "Central America" })),
+  ...caribbeanCountries.map(f => ({ source: "Wikimedia Commons", ...f, region: "Americas", subRegion: "North America & Caribbean", cluster: "Caribbean" })),
   ...southAmericaCountries.map(f => ({ source: "Wikimedia Commons", ...f, region: "Americas", subRegion: "South America" })),
 
   // OCEANIA

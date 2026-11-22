@@ -1,0 +1,1183 @@
+/* =====================================================================
+   FLAG-X · TEMA GAME — FASE 5 · LAYAR LAIN (Leaderboard, History, Library)
+   ---------------------------------------------------------------------
+   - Dimuat SETELAH quiz-game.css (memakai token --util-*, --edge-*, dst).
+   - Hanya CSS: tidak menyentuh JS. !important dipakai untuk menimpa
+     style inline / !important lama.
+   ===================================================================== */
+
+/* ---------- 1. LEADERBOARD ---------------------------------------------- */
+#leaderboard-screen > div:first-child h2 { font-size: 26px; }
+#leaderboard-screen > div:first-child h2 > i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: #FACC15;
+    color: #422006 !important;
+    font-size: 17px;
+    box-shadow: 0 4px 0 #A16207, inset 0 3px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* pilih urutan: XP / Streak (state aktif dibaca dari style inline yang diatur JS) */
+#lb-sort-xp,
+#lb-sort-streak {
+    padding: 8px 16px;
+    border: 2px solid #4B36A0 !important;
+    border-radius: 14px !important;
+    background: #1F1838 !important;
+    color: #B7B0D8 !important;
+    font-size: 13px;
+    box-shadow: 0 3px 0 #0D091C;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#lb-sort-xp[style*="0.18"] {
+    border-color: #A78BFA !important;
+    background: var(--primary-color) !important;
+    color: #fff !important;
+    box-shadow: 0 3px 0 var(--edge-primary), inset 0 3px 0 rgba(255, 255, 255, 0.22);
+}
+#lb-sort-streak[style*="0.18"] {
+    border-color: #FDBA74 !important;
+    background: #EA580C !important;
+    color: #fff !important;
+    box-shadow: 0 3px 0 #9A3412, inset 0 3px 0 rgba(255, 255, 255, 0.22);
+}
+#lb-sort-xp:active,
+#lb-sort-streak:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #0D091C;
+}
+
+/* tab periode: sumur gelap + penanda emas 3D */
+#lb-period-tabs {
+    padding: 4px;
+    border: 2px solid #4B36A0 !important;
+    border-radius: 18px !important;
+    background: #160F2E !important;
+    box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+#lb-tab-indicator {
+    border-radius: 14px !important;
+    background: #FACC15 !important;
+    box-shadow: 0 3px 0 #A16207 !important;
+}
+#tab-alltime,
+#tab-thisweek { font-size: 14px; }
+
+/* banner reset mingguan (display diatur JS, jadi tidak disentuh di sini) */
+#leaderboard-week-banner {
+    border: 2px solid #A67C10 !important;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #40330C, #2B2209) !important;
+    box-shadow: 0 4px 0 #5C4409;
+}
+#leaderboard-week-banner > i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: #FACC15;
+    color: #422006 !important;
+    font-size: 17px;
+    box-shadow: 0 3px 0 #A16207;
+}
+#leaderboard-week-banner p:first-child {
+    font-size: 11px;
+    color: #FDE047 !important;
+}
+#leaderboard-countdown-text { font-size: 16px; }
+
+/* panggung podium: kartu ungu pekat, podium duduk di dasarnya */
+#leaderboard-podium {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 14px !important;
+    padding: 40px 6px 0;
+    border: 2px solid #8B6CF7;
+    border-radius: 26px;
+    background: linear-gradient(150deg, #4B2FB8 0%, #3A2394 50%, #6B2A9E 100%);
+    box-shadow: 0 6px 0 #241466;
+}
+#leaderboard-podium:empty { display: none; }
+@media (max-width: 340px) {
+    #leaderboard-podium { padding-left: 2px; padding-right: 2px; }
+    #leaderboard-podium > div { gap: 4px !important; }
+    #leaderboard-podium .lb-podium-col { width: 68px !important; }
+}
+#leaderboard-podium::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -50px;
+    width: 380px;
+    height: 380px;
+    margin-left: -190px;
+    background: repeating-conic-gradient(rgba(255, 255, 255, 0.1) 0 9deg, transparent 9deg 24deg);
+    -webkit-mask: radial-gradient(circle, #000 0%, transparent 66%);
+    mask: radial-gradient(circle, #000 0%, transparent 66%);
+    pointer-events: none;
+}
+#leaderboard-podium > * {
+    position: relative;
+    z-index: 1;
+}
+#leaderboard-podium .lb-podium-col > div:last-child {
+    position: relative;
+    border-radius: 12px 12px 0 0 !important;
+    box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.35);
+}
+#leaderboard-podium .lb-podium-col > div:last-child::before {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-top: 4px;
+    font-family: var(--font-game);
+    font-size: 26px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+#leaderboard-podium .lb-podium-col[data-rank="1"] > div:last-child::before { content: "1"; }
+#leaderboard-podium .lb-podium-col[data-rank="2"] > div:last-child::before { content: "2"; }
+#leaderboard-podium .lb-podium-col[data-rank="3"] > div:last-child::before { content: "3"; }
+#leaderboard-podium .lb-podium-col .w-6.h-6 {
+    width: 26px;
+    height: 26px;
+    border: 2px solid rgba(0, 0, 0, 0.3);
+    border-radius: 9px;
+}
+#leaderboard-podium .lb-podium-col[data-rank="1"] .w-6.h-6 { background: #FACC15; color: #422006 !important; }
+#leaderboard-podium .lb-podium-col[data-rank="2"] .w-6.h-6 { background: #CBD5E1; color: #1E293B !important; }
+#leaderboard-podium .lb-podium-col[data-rank="3"] .w-6.h-6 { background: #F59E0B; color: #431407 !important; }
+/* nilai XP: gradasi violet lama tidak terbaca di atas ungu -> emas (mode streak tetap oranye) */
+#leaderboard-podium span.bg-clip-text:not(.from-orange-400),
+#leaderboard-list span.bg-clip-text:not(.from-orange-400) {
+    background-image: linear-gradient(90deg, #FDE047, #FACC15) !important;
+}
+
+/* kartu daftar peringkat */
+#leaderboard-screen > .card {
+    border: 2px solid var(--dlg-border) !important;
+    border-radius: 22px !important;
+    background: #211A3B;
+    box-shadow: 0 5px 0 #0D091C;
+}
+#leaderboard-list .rounded-xl:not(.border-2) { background: #2A2148 !important; }
+#leaderboard-list .rounded-xl > div:first-child:not(.skeleton-block) {
+    display: grid;
+    place-items: center;
+    width: 28px !important;
+    height: 28px;
+    border: 2px solid #4B36A0;
+    border-radius: 9px;
+    background: #1B1433;
+    color: #C4B5FD !important;
+    font-size: 12px;
+}
+#leaderboard-list .rounded-xl > img.rounded-full {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--dlg-border);
+}
+#leaderboard-list .rounded-xl > .flex-1 > p:last-child {
+    font-size: 11.5px;
+    color: #B7B0D8;
+}
+/* baris milik user + baris peringkat lengket di bawah */
+#leaderboard-list .rounded-xl.border-2 {
+    border-color: #A78BFA !important;
+    background: linear-gradient(90deg, #4B2FB8, #2E2456 80%) !important;
+    box-shadow: 0 4px 0 #241466 !important;
+}
+#leaderboard-list .rounded-xl.border-2 > div:first-child:not(.skeleton-block) {
+    border-color: #A78BFA;
+    background: var(--primary-color);
+    color: #fff !important;
+}
+#leaderboard-list .rounded-xl.sticky {
+    box-shadow: 0 -12px 18px -8px rgba(0, 0, 0, 0.6), 0 4px 0 #241466 !important;
+}
+/* ajakan login untuk tamu */
+#leaderboard-list .rounded-lg.m-2 {
+    border: 2px solid #8B6CF7 !important;
+    border-radius: 20px;
+    background: linear-gradient(140deg, #4B2FB8 0%, #6B2A9E 100%) !important;
+    box-shadow: 0 4px 0 #241466 !important;
+}
+#leaderboard-list .rounded-lg.m-2 p { color: #F5F3FF !important; }
+#leaderboard-login-btn {
+    background-image: none !important;
+    background-color: #fff !important;
+    color: #1F2937 !important;
+    box-shadow: 0 5px 0 #B4B0CC !important;
+}
+#leaderboard-login-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 #B4B0CC !important;
+}
+
+/* koreografi masuk */
+#leaderboard-screen.active > div { animation: hxLbRise 0.45s cubic-bezier(0.2, 1.1, 0.3, 1) both; }
+#leaderboard-screen.active > div:nth-child(2) { animation-delay: 0.05s; }
+#leaderboard-screen.active > div:nth-child(3) { animation-delay: 0.1s; }
+#leaderboard-screen.active > div:nth-child(4) { animation-delay: 0.14s; }
+#leaderboard-screen.active > div:nth-child(5) { animation-delay: 0.18s; }
+#leaderboard-screen.active > div:nth-child(6) { animation-delay: 0.24s; }
+#leaderboard-screen.active > div:nth-child(7) { animation-delay: 0.3s; }
+
+@keyframes hxLbRise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #leaderboard-screen.active > div { animation: none !important; }
+}
+
+/* ---------- 2. HISTORY ---------------------------------------------- */
+#history-screen h2 { font-size: 26px; }
+#history-screen h2 > i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: var(--primary-color);
+    color: #fff !important;
+    font-size: 16px;
+    box-shadow: 0 4px 0 var(--edge-primary), inset 0 3px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* filter & sort: pill 3D, tidak lagi kotak tipis */
+#history-filter-btn,
+#history-sort-btn {
+    height: 44px;
+    padding-left: 10px !important;
+    padding-right: 8px !important;
+    border: 2px solid var(--dlg-border) !important;
+    border-radius: 14px !important;
+    background: #211A3B !important;
+    box-shadow: 0 3px 0 #0D091C;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#history-filter-btn span:first-child,
+#history-sort-btn span:first-child { gap: 5px !important; }
+#history-filter-btn:active,
+#history-sort-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #0D091C;
+}
+#history-delete-btn {
+    width: 44px;
+    height: 44px;
+    border: 2px solid #8B1A22 !important;
+    border-radius: 14px !important;
+    background: #3A1520 !important;
+    box-shadow: 0 3px 0 #240A10;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#history-delete-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #240A10;
+}
+
+/* kartu riwayat: strip warna mode jadi badge ikon, XP jadi emas, mini-stat jadi keycap */
+#history-list > div:not(.history-empty-state) {
+    position: relative;
+    overflow: visible !important;
+    padding: 14px !important;
+    border: 2px solid var(--dlg-border) !important;
+    border-radius: 20px !important;
+    background: #211A3B !important;
+    box-shadow: 0 4px 0 #0D091C !important;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0 {
+    top: 14px !important;
+    bottom: 14px !important;
+    left: 14px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 13px !important;
+    opacity: 1 !important;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.28);
+}
+/* ikon per mode: dicocokkan dari warna inline yang sudah ditulis JS (modeInfo), bukan ikon baru dari JS */
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="7B47F5"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23fff' d='M352 256c0 22.2-1.2 43.6-3.3 64l-185.3 0c-2.2-20.4-3.3-41.8-3.3-64s1.2-43.6 3.3-64l185.3 0c2.2 20.4 3.3 41.8 3.3 64zm28.8-64l123.1 0c5.3 20.5 8.1 41.9 8.1 64s-2.8 43.5-8.1 64l-123.1 0c2.1-20.6 3.2-42 3.2-64s-1.1-43.4-3.2-64zm112.6-32l-116.7 0c-10-63.9-29.8-117.4-55.3-151.6c78.3 20.7 142 77.5 171.9 151.6zm-149.1 0l-176.6 0c6.1-36.4 15.5-68.6 27-94.7c10.5-23.6 22.2-40.7 33.5-51.5C239.4 3.2 248.7 0 256 0s16.6 3.2 27.8 13.8c11.3 10.8 23 27.9 33.5 51.5c11.6 26 20.9 58.2 27 94.7zm-209 0L18.6 160C48.6 85.9 112.2 29.1 190.6 8.4C165.1 42.6 145.3 96.1 135.3 160zM8.1 192l123.1 0c-2.1 20.6-3.2 42-3.2 64s1.1 43.4 3.2 64L8.1 320C2.8 299.5 0 278.1 0 256s2.8-43.5 8.1-64zM194.7 446.6c-11.6-26-20.9-58.2-27-94.6l176.6 0c-6.1 36.4-15.5 68.6-27 94.6c-10.5 23.6-22.2 40.7-33.5 51.5C272.6 508.8 263.3 512 256 512s-16.6-3.2-27.8-13.8c-11.3-10.8-23-27.9-33.5-51.5zM135.3 352c10 63.9 29.8 117.4 55.3 151.6C112.2 482.9 48.6 426.1 18.6 352l116.7 0zm358.1 0c-30 74.1-93.6 130.9-171.9 151.6c25.5-34.2 45.2-87.7 55.3-151.6l116.7 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="28a745"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath fill='%23fff' d='M384 476.1L192 421.2l0-385.3L384 90.8l0 385.3zm32-1.2l0-386.5L543.1 37.5c15.8-6.3 32.9 5.3 32.9 22.3l0 334.8c0 9.8-6 18.6-15.1 22.3L416 474.8zM15.1 95.1L160 37.2l0 386.5L32.9 474.5C17.1 480.8 0 469.2 0 452.2L0 117.4c0-9.8 6-18.6 15.1-22.3z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="15B4CC"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23fff' d='M243.4 2.6l-224 96c-14 6-21.8 21-18.7 35.8S16.8 160 32 160l0 8c0 13.3 10.7 24 24 24l400 0c13.3 0 24-10.7 24-24l0-8c15.2 0 28.3-10.7 31.3-25.6s-4.8-29.9-18.7-35.8l-224-96c-8-3.4-17.2-3.4-25.2 0zM128 224l-64 0 0 196.3c-.6 .3-1.2 .7-1.8 1.1l-48 32c-11.7 7.8-17 22.4-12.9 35.9S17.9 512 32 512l448 0c14.1 0 26.5-9.2 30.6-22.7s-1.1-28.1-12.9-35.9l-48-32c-.6-.4-1.2-.7-1.8-1.1L448 224l-64 0 0 192-40 0 0-192-64 0 0 192-48 0 0-192-64 0 0 192-40 0 0-192zM256 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="f59e0b"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23fff' d='M128 0c17.7 0 32 14.3 32 32l0 32 128 0 0-32c0-17.7 14.3-32 32-32s32 14.3 32 32l0 32 48 0c26.5 0 48 21.5 48 48l0 48L0 160l0-48C0 85.5 21.5 64 48 64l48 0 0-32c0-17.7 14.3-32 32-32zM0 192l448 0 0 272c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 192zm64 80l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm128 0l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM64 400l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zm112 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="3b82f6"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23fff' d='M176 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l16 0 0 34.4C92.3 113.8 16 200 16 304c0 114.9 93.1 208 208 208s208-93.1 208-208c0-41.8-12.3-80.7-33.5-113.2l24.1-24.1c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L355.7 143c-28.1-23-62.2-38.8-99.7-44.6L256 64l16 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L224 0 176 0zm72 192l0 128c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-128c0-13.3 10.7-24 24-24s24 10.7 24 24z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="84CC16"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23fff' d='M228.3 469.1L47.6 300.4c-4.2-3.9-8.2-8.1-11.9-12.4l87 0c22.6 0 43-13.6 51.7-34.5l10.5-25.2 49.3 109.5c3.8 8.5 12.1 14 21.4 14.1s17.8-5 22-13.3L320 253.7l1.7 3.4c9.5 19 28.9 31 50.1 31l104.5 0c-3.7 4.3-7.7 8.5-11.9 12.4L283.7 469.1c-7.5 7-17.4 10.9-27.7 10.9s-20.2-3.9-27.7-10.9zM503.7 240l-132 0c-3 0-5.8-1.7-7.2-4.4l-23.2-46.3c-4.1-8.1-12.4-13.3-21.5-13.3s-17.4 5.1-21.5 13.3l-41.4 82.8L205.9 158.2c-3.9-8.7-12.7-14.3-22.2-14.1s-18.1 5.9-21.8 14.8l-31.8 76.3c-1.2 3-4.2 4.9-7.4 4.9L16 240c-2.6 0-5 .4-7.3 1.1C3 225.2 0 208.2 0 190.9l0-5.8c0-69.9 50.5-129.5 119.4-141C165 36.5 211.4 51.4 244 84l12 12 12-12c32.6-32.6 79-47.5 124.6-39.9C461.5 55.6 512 115.2 512 185.1l0 5.8c0 16.9-2.8 33.5-8.3 49.1z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="dc3545"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23fff' d='M459.1 52.4L442.6 6.5C440.7 2.6 436.5 0 432.1 0s-8.5 2.6-10.4 6.5L405.2 52.4l-46 16.8c-4.3 1.6-7.3 5.9-7.2 10.4c0 4.5 3 8.7 7.2 10.2l45.7 16.8 16.8 45.8c1.5 4.4 5.8 7.5 10.4 7.5s8.9-3.1 10.4-7.5l16.5-45.8 45.7-16.8c4.2-1.5 7.2-5.7 7.2-10.2c0-4.6-3-8.9-7.2-10.4L459.1 52.4zm-132.4 53c-12.5-12.5-32.8-12.5-45.3 0l-2.9 2.9C256.5 100.3 232.7 96 208 96C93.1 96 0 189.1 0 304S93.1 512 208 512s208-93.1 208-208c0-24.7-4.3-48.5-12.2-70.5l2.9-2.9c12.5-12.5 12.5-32.8 0-45.3l-80-80zM200 192c-57.4 0-104 46.6-104 104l0 8c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-8c0-75.1 60.9-136 136-136l8 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-8 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="EC41B1"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath fill='%23fff' d='M0 48V487.7C0 501.1 10.9 512 24.3 512c5 0 9.9-1.5 14-4.4L192 400 345.7 507.6c4.1 2.9 9 4.4 14 4.4c13.4 0 24.3-10.9 24.3-24.3V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="eab308"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23fff' d='M128 0c17.7 0 32 14.3 32 32l0 32 128 0 0-32c0-17.7 14.3-32 32-32s32 14.3 32 32l0 32 48 0c26.5 0 48 21.5 48 48l0 48L0 160l0-48C0 85.5 21.5 64 48 64l48 0 0-32c0-17.7 14.3-32 32-32zM0 192l448 0 0 272c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 192zM329 305c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-95 95-47-47c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l64 64c9.4 9.4 24.6 9.4 33.9 0L329 305z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="14B8A6"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23fff'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%2314B8A6' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="6366F1"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='3.2' fill='%23fff'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="D946EF"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 512'%3E%3Cpath fill='%23fff' d='M48 0C21.5 0 0 21.5 0 48L0 464c0 26.5 21.5 48 48 48l96 0 0-80c0-26.5 21.5-48 48-48s48 21.5 48 48l0 80 96 0c26.5 0 48-21.5 48-48l0-416c0-26.5-21.5-48-48-48L48 0zM64 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm112-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zm80 16c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zM80 96l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zm80 16c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zM272 96l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM448 0c-17.7 0-32 14.3-32 32l0 480 64 0 0-320 144 0c8.8 0 16-7.2 16-16l0-128c0-8.8-7.2-16-16-16L480 32c0-17.7-14.3-32-32-32z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) > .absolute.left-0[style*="0EA5E9"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23fff'%3E%3Crect x='2' y='3' width='9' height='8' rx='2'/%3E%3Crect x='13' y='3' width='9' height='8' rx='2'/%3E%3Crect x='2' y='13' width='9' height='8' rx='2'/%3E%3Ccircle cx='17.5' cy='17' r='4.8'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+#history-list > div:not(.history-empty-state) .pl-2 {
+    padding-left: 56px !important;
+}
+#history-list > div:not(.history-empty-state) .rounded-full[style*="background"] {
+    border: 0 !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+#history-list > div:not(.history-empty-state) .text-2xl.font-black {
+    font-size: 26px;
+    background-image: linear-gradient(90deg, #FDE047, #FACC15) !important;
+    filter: drop-shadow(0 2px 0 #92400E);
+}
+#history-list > div:not(.history-empty-state) .flex.gap-1\.5 > div {
+    min-width: 40px !important;
+    padding: 6px 8px !important;
+    border-radius: 12px !important;
+    border-width: 2px !important;
+    border-bottom-width: 3px !important;
+    background: #1B1433 !important;
+}
+/* ---------- 2b. Dialog konfirmasi "Delete History" (senada confirm-action-modal) --- */
+#history-delete-confirm-modal > .card > div:first-child {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: var(--error-color) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 0 var(--edge-error);
+}
+#history-delete-confirm-modal > .card > div:first-child i { font-size: 24px; }
+
+
+/* ---------- 3. EMPTY STATE (dipakai bersama: History, Review, Library, pencarian) --- */
+.history-empty-state,
+#missed-flags-empty,
+#library-empty-state,
+.selector-empty-state {
+    padding: 40px 20px !important;
+    border: 2px dashed var(--dlg-border);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.02);
+}
+.history-empty-state i,
+#library-empty-state i,
+.selector-empty-state i {
+    color: #6D5FB0 !important;
+    opacity: 1 !important;
+}
+/* "Perfect run": lingkaran kuning lama dilepas, ikon trofi jadi polos & besar seperti ikon empty state lain */
+#missed-flags-empty > div:first-child {
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+}
+#missed-flags-empty > div:first-child i {
+    font-size: 44px !important;
+    color: #FACC15 !important;
+}
+.selector-empty-state {
+    display: block;
+    color: #C9C2E8 !important;
+}
+
+/* modal filter & sort: opsi jadi tombol 3D, aktif = ungu (dibaca dari kelas bg JS) */
+#history-filter-options button,
+#history-sort-options button,
+#history-delete-options button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 2px solid #4B36A0;
+    border-radius: 14px;
+    background: #1F1838;
+    color: #E2E8F0;
+    font-size: 14px;
+    box-shadow: 0 3px 0 #0D091C;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#history-filter-options button:active,
+#history-sort-options button:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #0D091C;
+}
+#history-filter-options button[class*="var(--primary-color)"],
+#history-sort-options button[class*="var(--primary-color)"] {
+    border-color: #A78BFA;
+    background: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--edge-primary), inset 0 3px 0 rgba(255, 255, 255, 0.22);
+}
+/* opsi "Delete All" (ditandai isDanger di JS lewat kelas warna, bukan pilihan aktif) */
+#history-delete-options button[class*="var(--error-color)"] {
+    border-color: #8B1A22;
+    background: #3A1520;
+    color: var(--error-color) !important;
+}
+
+/* Layar sangat sempit: cegah 4 chip statistik meluber keluar kartu */
+@media (max-width: 340px) {
+    #history-list > div:not(.history-empty-state) .flex.justify-between.items-end.mt-2 {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    #history-list > div:not(.history-empty-state) .flex.gap-1\.5 {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* koreografi masuk */
+#history-list.active > div,
+#history-screen.active #history-list > div {
+    animation: hxHistIn 0.4s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+}
+#history-screen.active #history-list > div:nth-child(2) { animation-delay: 0.05s; }
+#history-screen.active #history-list > div:nth-child(3) { animation-delay: 0.1s; }
+#history-screen.active #history-list > div:nth-child(4) { animation-delay: 0.15s; }
+#history-screen.active #history-list > div:nth-child(5) { animation-delay: 0.2s; }
+#history-screen.active #history-list > div:nth-child(6) { animation-delay: 0.25s; }
+
+@keyframes hxHistIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #history-screen.active #history-list > div { animation: none !important; }
+}
+
+
+/* ---------- 4. LIBRARY ------------------------------------------------- */
+
+/* -- 4.1 Kategori (grid kartu: Bookmarks, Official, Continent, dst) -- */
+/* 2 kolom di mobile itu memang desainnya (dikonfirmasi tampil bagus di layar 360px
+   seperti Realme C71). Di layar yang lebih sempit dari itu, turun ke 1 kolom supaya
+   tiap kartu tetap dapat ruang yang cukup. display:block dipakai (bukan cuma
+   grid-template-columns:1fr) supaya benar-benar lepas dari grid 2 kolomnya. */
+@media (max-width: 359px) {
+    #library-categories-screen > .grid {
+        display: block !important;
+    }
+    #library-categories-screen > .grid > div {
+        margin-bottom: 16px;
+    }
+}
+
+#library-categories-screen > div:first-child h2 { font-size: 26px; }
+#library-categories-screen > div:first-child h2 > i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: var(--primary-color);
+    color: #fff !important;
+    font-size: 16px;
+    box-shadow: 0 4px 0 var(--edge-primary), inset 0 3px 0 rgba(255, 255, 255, 0.25);
+}
+
+#library-categories-screen .accent-card {
+    --qa-dark: #4B36A0;
+    --qa-edge: #241A4E;
+    --qa-border: #4B36A0;
+    --qa-glow: rgba(123, 71, 245, 0.22);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+    #library-categories-screen .accent-card {
+        --qa-dark: color-mix(in srgb, var(--card-accent) 74%, #0D091C);
+        --qa-edge: color-mix(in srgb, var(--card-accent) 38%, #0D091C);
+        --qa-border: color-mix(in srgb, var(--card-accent) 55%, #3A2E66);
+        --qa-glow: color-mix(in srgb, var(--card-accent) 26%, transparent);
+    }
+}
+#library-categories-screen .accent-card {
+    padding: 14px;
+    border: 2px solid var(--qa-border) !important;
+    border-radius: 22px;
+    background: radial-gradient(120% 90% at 0% 0%, var(--qa-glow) 0%, transparent 60%), #211A3B !important;
+    box-shadow: 0 5px 0 var(--qa-edge) !important;
+}
+#library-categories-screen .accent-card:active {
+    box-shadow: 0 0 0 var(--qa-edge) !important;
+}
+/* h3 SENGAJA tidak pakai flex-row: teks bare tanpa <span> jadi "anonymous flex item"
+   yang tidak mau menyusut/wrap dan malah meluber keluar kartu untuk judul panjang
+   ("Official Countries", "Unofficial / Disputed", dst). Ikon dikunci absolut di
+   kiri-atas, judul jadi block biasa dengan padding-left -> bebas wrap berapa baris pun. */
+#library-categories-screen .accent-card h3 {
+    position: relative;
+    display: block !important;
+    min-height: 44px;
+    padding-left: 56px;
+    font-size: 18px;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+#library-categories-screen .accent-card h3 i.accent-icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 !important;
+    border-radius: 15px;
+    font-size: 20px;
+    color: #fff;
+    background: var(--qa-dark);
+    box-shadow: 0 4px 0 var(--qa-edge), inset 0 3px 0 rgba(255, 255, 255, 0.22);
+}
+#library-categories-screen .accent-card p {
+    margin-top: 6px;
+    padding-left: 56px;
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+/* tombol "View": outline tipis lama -> pil 3D bertinta warna kategori */
+#library-categories-screen .accent-card .btn-view-outline {
+    height: 42px;
+    border: 2px solid var(--qa-border) !important;
+    border-radius: 13px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    color: #fff !important;
+    box-shadow: 0 3px 0 var(--qa-edge);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+}
+#library-categories-screen .accent-card .btn-view-outline:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--qa-border) !important;
+}
+#library-categories-screen .accent-card .btn-view-outline:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--qa-edge);
+}
+#library-categories-screen.active .accent-card {
+    animation: hxModeRise 0.4s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+}
+#library-categories-screen.active .accent-card:nth-child(2) { animation-delay: 0.04s; }
+#library-categories-screen.active .accent-card:nth-child(3) { animation-delay: 0.08s; }
+#library-categories-screen.active .accent-card:nth-child(4) { animation-delay: 0.12s; }
+#library-categories-screen.active .accent-card:nth-child(5) { animation-delay: 0.16s; }
+#library-categories-screen.active .accent-card:nth-child(6) { animation-delay: 0.2s; }
+#library-categories-screen.active .accent-card:nth-child(7) { animation-delay: 0.24s; }
+#library-categories-screen.active .accent-card:nth-child(8) { animation-delay: 0.28s; }
+
+
+/* style.css punya aturan !important "pemadatan grid 2 kolom" yang aslinya untuk
+   Quiz Modes (kartu besar + kartu kecil bersisian). Grid Library sebenarnya 1 kolom
+   penuh di mobile, jadi pemadatan itu (ikon di atas judul, deskripsi 1 baris,
+   tombol mini) tidak relevan di sini -> dikembalikan ke tata letak baris biasa. */
+/* Card 1 lebar penuh (row: ikon kiri + judul). Card 2-8 di mode 2 kolom (>=360px)
+   cuma dapat ~138px -> row-layout bikin teks harus dipenggal di tengah kata supaya
+   tidak meluber. Solusinya bukan dipaksa row, tapi ikon-di-atas + judul-di-bawah
+   (berpusat), lebih lega karena tidak berebut lebar horizontal dengan ikon. */
+@media (min-width: 360px) {
+    #library-categories-screen > .grid > div:nth-child(n+2) h3 {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 10px;
+        padding-left: 0 !important;
+        text-align: center;
+        font-size: 1rem !important;
+        line-height: 1.25;
+    }
+    #library-categories-screen > .grid > div:nth-child(n+2) h3 i.accent-icon {
+        position: static !important;
+        margin: 0 !important;
+    }
+    #library-categories-screen > .grid > div:nth-child(n+2) p {
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        padding-left: 0 !important;
+        text-align: center;
+        font-size: 12px !important;
+    }
+    #library-categories-screen > .grid > div:nth-child(n+2) .mt-4 {
+        margin-top: 14px !important;
+    }
+    #library-categories-screen > .grid > div:nth-child(n+2) button {
+        padding: 0 !important;
+        font-size: 13.5px !important;
+    }
+}
+
+
+/* -- 4.2 Selector "Choose a Continent/Country" (Continent, Subdivisions,
+   Territories, Historical) -- ikon: globe untuk benua, bendera untuk negara -- */
+#continent-library-screen .grid > button,
+#subdivision-library-screen .grid > button,
+#territory-library-screen .grid > button,
+#historical-library-screen .grid > button {
+    position: relative;
+    min-height: 68px;
+    padding: 12px 12px 12px 54px;
+    display: flex;
+    align-items: center;
+    border: 2px solid var(--dlg-border);
+    border-radius: 18px;
+    background: #211A3B;
+    box-shadow: 0 4px 0 #0D091C;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    color: #F5F3FF;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#continent-library-screen .grid > button::before,
+#subdivision-library-screen .grid > button::before,
+#territory-library-screen .grid > button::before,
+#historical-library-screen .grid > button::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    margin-top: -16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+    background: #7B47F5 center / 16px no-repeat;
+    box-shadow: 0 3px 0 var(--edge-primary), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+#continent-library-screen .grid > button::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23fff' d='M352 256c0 22.2-1.2 43.6-3.3 64l-185.3 0c-2.2-20.4-3.3-41.8-3.3-64s1.2-43.6 3.3-64l185.3 0c2.2 20.4 3.3 41.8 3.3 64zm28.8-64l123.1 0c5.3 20.5 8.1 41.9 8.1 64s-2.8 43.5-8.1 64l-123.1 0c2.1-20.6 3.2-42 3.2-64s-1.1-43.4-3.2-64zm112.6-32l-116.7 0c-10-63.9-29.8-117.4-55.3-151.6c78.3 20.7 142 77.5 171.9 151.6zm-149.1 0l-176.6 0c6.1-36.4 15.5-68.6 27-94.7c10.5-23.6 22.2-40.7 33.5-51.5C239.4 3.2 248.7 0 256 0s16.6 3.2 27.8 13.8c11.3 10.8 23 27.9 33.5 51.5c11.6 26 20.9 58.2 27 94.7zm-209 0L18.6 160C48.6 85.9 112.2 29.1 190.6 8.4C165.1 42.6 145.3 96.1 135.3 160zM8.1 192l123.1 0c-2.1 20.6-3.2 42-3.2 64s1.1 43.4 3.2 64L8.1 320C2.8 299.5 0 278.1 0 256s2.8-43.5 8.1-64zM194.7 446.6c-11.6-26-20.9-58.2-27-94.6l176.6 0c-6.1 36.4-15.5 68.6-27 94.6c-10.5 23.6-22.2 40.7-33.5 51.5C272.6 508.8 263.3 512 256 512s-16.6-3.2-27.8-13.8c-11.3-10.8-23-27.9-33.5-51.5zM135.3 352c10 63.9 29.8 117.4 55.3 151.6C112.2 482.9 48.6 426.1 18.6 352l116.7 0zm358.1 0c-30 74.1-93.6 130.9-171.9 151.6c25.5-34.2 45.2-87.7 55.3-151.6l116.7 0z'/%3E%3C/svg%3E"); }
+#subdivision-library-screen .grid > button::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 512'%3E%3Cpath fill='%23fff' d='M48 0C21.5 0 0 21.5 0 48L0 464c0 26.5 21.5 48 48 48l96 0 0-80c0-26.5 21.5-48 48-48s48 21.5 48 48l0 80 96 0c26.5 0 48-21.5 48-48l0-416c0-26.5-21.5-48-48-48L48 0zM64 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm112-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zm80 16c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zM80 96l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zm80 16c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zM272 96l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM448 0c-17.7 0-32 14.3-32 32l0 480 64 0 0-320 144 0c8.8 0 16-7.2 16-16l0-128c0-8.8-7.2-16-16-16L480 32c0-17.7-14.3-32-32-32z'/%3E%3C/svg%3E"); }
+#territory-library-screen .grid > button::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23fff' d='M224 32L64 32C46.3 32 32 46.3 32 64l0 64c0 17.7 14.3 32 32 32l377.4 0c4.2 0 8.3-1.7 11.3-4.7l48-48c6.2-6.2 6.2-16.4 0-22.6l-48-48c-3-3-7.1-4.7-11.3-4.7L288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32zM480 256c0-17.7-14.3-32-32-32l-160 0 0-32-64 0 0 32L70.6 224c-4.2 0-8.3 1.7-11.3 4.7l-48 48c-6.2 6.2-6.2 16.4 0 22.6l48 48c3 3 7.1 4.7 11.3 4.7L448 352c17.7 0 32-14.3 32-32l0-64zM288 480l0-96-64 0 0 96c0 17.7 14.3 32 32 32s32-14.3 32-32z'/%3E%3C/svg%3E"); }
+#historical-library-screen .grid > button::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath fill='%23fff' d='M0 80l0 48c0 17.7 14.3 32 32 32l16 0 48 0 0-80c0-26.5-21.5-48-48-48S0 53.5 0 80zM112 32c10 13.4 16 30 16 48l0 304c0 35.3 28.7 64 64 64s64-28.7 64-64l0-5.3c0-32.4 26.3-58.7 58.7-58.7L480 320l0-192c0-53-43-96-96-96L112 32zM464 480c61.9 0 112-50.1 112-112c0-8.8-7.2-16-16-16l-245.3 0c-14.7 0-26.7 11.9-26.7 26.7l0 5.3c0 53-43 96-96 96l176 0 96 0z'/%3E%3C/svg%3E"); }
+
+#continent-library-screen .grid > button:nth-child(7n+1)::before { background-color: #15803D; box-shadow: 0 3px 0 #14532D, inset 0 2px 0 rgba(255,255,255,.25); }
+#continent-library-screen .grid > button:nth-child(7n+2)::before { background-color: #0F766E; box-shadow: 0 3px 0 #115E59, inset 0 2px 0 rgba(255,255,255,.25); }
+#continent-library-screen .grid > button:nth-child(7n+3)::before { background-color: #C2410C; box-shadow: 0 3px 0 #7C2D12, inset 0 2px 0 rgba(255,255,255,.25); }
+#continent-library-screen .grid > button:nth-child(7n+4)::before { background-color: #2563EB; box-shadow: 0 3px 0 #1E3A8A, inset 0 2px 0 rgba(255,255,255,.25); }
+#continent-library-screen .grid > button:nth-child(7n+5)::before { background-color: #DB2777; box-shadow: 0 3px 0 #831843, inset 0 2px 0 rgba(255,255,255,.25); }
+#continent-library-screen .grid > button:nth-child(7n+6)::before { background-color: #7B47F5; }
+#continent-library-screen .grid > button:nth-child(7n+7)::before { background-color: #B45309; box-shadow: 0 3px 0 #78350F, inset 0 2px 0 rgba(255,255,255,.25); }
+
+#subdivision-library-screen .grid > button:nth-child(5n+1)::before { background-color: #6366F1; box-shadow: 0 3px 0 #3730A3, inset 0 2px 0 rgba(255,255,255,.25); }
+#subdivision-library-screen .grid > button:nth-child(5n+2)::before { background-color: #0EA5E9; box-shadow: 0 3px 0 #075985, inset 0 2px 0 rgba(255,255,255,.25); }
+#subdivision-library-screen .grid > button:nth-child(5n+3)::before { background-color: #D946EF; box-shadow: 0 3px 0 #86198F, inset 0 2px 0 rgba(255,255,255,.25); }
+#subdivision-library-screen .grid > button:nth-child(5n+4)::before { background-color: #F59E0B; box-shadow: 0 3px 0 #92400E, inset 0 2px 0 rgba(255,255,255,.25); }
+#subdivision-library-screen .grid > button:nth-child(5n+5)::before { background-color: #10B981; box-shadow: 0 3px 0 #065F46, inset 0 2px 0 rgba(255,255,255,.25); }
+
+#territory-library-screen .grid > button:nth-child(5n+1)::before { background-color: #14B8A6; box-shadow: 0 3px 0 #115E59, inset 0 2px 0 rgba(255,255,255,.25); }
+#territory-library-screen .grid > button:nth-child(5n+2)::before { background-color: #F97316; box-shadow: 0 3px 0 #9A3412, inset 0 2px 0 rgba(255,255,255,.25); }
+#territory-library-screen .grid > button:nth-child(5n+3)::before { background-color: #8B5CF6; box-shadow: 0 3px 0 #4C1D95, inset 0 2px 0 rgba(255,255,255,.25); }
+#territory-library-screen .grid > button:nth-child(5n+4)::before { background-color: #EAB308; box-shadow: 0 3px 0 #713F12, inset 0 2px 0 rgba(255,255,255,.25); }
+#territory-library-screen .grid > button:nth-child(5n+5)::before { background-color: #EC4899; box-shadow: 0 3px 0 #9D174D, inset 0 2px 0 rgba(255,255,255,.25); }
+
+#historical-library-screen .grid > button:nth-child(5n+1)::before { background-color: #B45309; box-shadow: 0 3px 0 #78350F, inset 0 2px 0 rgba(255,255,255,.25); }
+#historical-library-screen .grid > button:nth-child(5n+2)::before { background-color: #4F46E5; box-shadow: 0 3px 0 #312E81, inset 0 2px 0 rgba(255,255,255,.25); }
+#historical-library-screen .grid > button:nth-child(5n+3)::before { background-color: #059669; box-shadow: 0 3px 0 #064E3B, inset 0 2px 0 rgba(255,255,255,.25); }
+#historical-library-screen .grid > button:nth-child(5n+4)::before { background-color: #DC2626; box-shadow: 0 3px 0 #7F1D1D, inset 0 2px 0 rgba(255,255,255,.25); }
+#historical-library-screen .grid > button:nth-child(5n+5)::before { background-color: #0284C7; box-shadow: 0 3px 0 #075985, inset 0 2px 0 rgba(255,255,255,.25); }
+
+#continent-library-screen .grid > button:hover,
+#subdivision-library-screen .grid > button:hover,
+#territory-library-screen .grid > button:hover,
+#historical-library-screen .grid > button:hover {
+    transform: none;
+    box-shadow: 0 4px 0 #0D091C;
+}
+#continent-library-screen .grid > button:active,
+#subdivision-library-screen .grid > button:active,
+#territory-library-screen .grid > button:active,
+#historical-library-screen .grid > button:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #0D091C;
+}
+
+
+/* -- 4.3 Kolom pencarian (Library & selector negara) -- */
+#library-search-input,
+.country-selector-search {
+    height: 50px;
+    border: 2px solid var(--dlg-border) !important;
+    border-radius: 16px !important;
+    background: #160F2E !important;
+    box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+#library-search-input:focus,
+.country-selector-search:focus {
+    outline: none !important;
+    border-color: #A78BFA !important;
+    box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(167, 139, 250, 0.25) !important;
+}
+
+
+/* -- 4.4 Grid bendera (kartu hasil pilihan) -- */
+#library-display-screen > div:first-child h2#library-title-display { font-size: 22px; }
+
+.lib-flag-card {
+    padding: 10px !important;
+    border-radius: 18px !important;
+    background: var(--card-bg-color);
+}
+.lib-flag-card:hover,
+.lib-flag-card:active,
+.lib-flag-card.card-active {
+    transform: translateY(-3px);
+    border-color: #A78BFA !important;
+    box-shadow: 0 var(--press) 0 var(--edge-card) !important;
+}
+/* Bingkai bendera = border putih pada GAMBAR-nya sendiri (sama seperti .sf-flag di
+   Starter Flags), bukan lagi kotak putih di belakang gambar. Jadi bingkainya selalu
+   pas dengan rasio asli bendera. Wrapper ini hanya "area" transparan yang ikut
+   memuai (flex:1) saat kartu sebaris disamakan tingginya, dan memusatkan
+   bendera secara vertikal di dalamnya. Mau bendera nempel ke atas? Ganti
+   align-items di bawah jadi flex-start. */
+.lib-flag-card .flag-wrapper {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: unset !important;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none;
+}
+.lib-flag-card .flag-img-frame {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+}
+/* Gambar bendera: lebar penuh kolom, tinggi mengikuti rasio asli, lalu diberi
+   border putih + bayangan 3D. aspect-ratio "auto 3/2" cuma dipakai SEBELUM gambar
+   selesai dimuat (supaya grid tidak loncat-loncat); setelah itu rasio asli yang menang. */
+.lib-flag-card img.flag-img {
+    display: block;
+    margin: 0 auto;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    aspect-ratio: auto 3 / 2;
+    border: 3px solid #fff;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 4px 0 rgba(10, 5, 28, 0.65);
+}
+/* blok teks (nama + ibu kota): jangan ikut memuai, biar bingkai bendera saja yang menyesuaikan */
+.lib-flag-card .flag-wrapper + div {
+    flex-grow: 0 !important;
+    border-top-color: var(--card-border-color);
+    margin-top: 8px;
+    padding-top: 6px;
+}
+.lib-flag-card p.font-semibold { font-size: 12px; }
+
+/* Placeholder saat bendera memang belum ada desainnya ("No design available.")
+   ATAU link gambarnya rusak (fallback otomatis ke gambar placehold.co
+   "Dead Link"): dulu bingkainya kolaps jadi sangat pendek (tinggi cuma
+   mengikuti baris teks kecil itu) dan malah numpuk sama badge Unofficial di
+   pojok kanan-atas. Sekarang dikasih tinggi minimum + ikon pudar, DAN
+   keduanya dibuat tampil identik. */
+/* Wrapper sekarang transparan, jadi kotak putih placeholder dipasang di frame-nya sendiri */
+.lib-flag-card .flag-img-frame:has(> span[data-translate-key="noDesignAvailable"]),
+.lib-flag-card .flag-img-frame:has(img.flag-img[src*="placehold.co"]) {
+    min-height: 84px;
+    border: 3px solid #fff;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 4px 0 rgba(10, 5, 28, 0.65);
+}
+.lib-flag-card .flag-img-frame > span[data-translate-key="noDesignAvailable"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 16px 10px;
+    color: var(--subtle-text-color) !important;
+}
+.lib-flag-card .flag-img-frame > span[data-translate-key="noDesignAvailable"]::before {
+    content: "\f03e";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 20px;
+    opacity: 0.5;
+}
+/* Dead Link: sembunyikan gambar placehold.co abu-abu aslinya, ganti tampilannya
+   supaya identik dengan placeholder di atas (ikon pudar senada, tanpa teks
+   asing berbahasa Inggris dari layanan luar). */
+.lib-flag-card img.flag-img[src*="placehold.co"] {
+    opacity: 0 !important;
+    position: absolute;
+    pointer-events: none;
+}
+.lib-flag-card .flag-img-frame:has(img.flag-img[src*="placehold.co"]) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 84px;
+}
+.lib-flag-card .flag-img-frame:has(img.flag-img[src*="placehold.co"])::after {
+    content: "\f03e";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--subtle-text-color);
+    opacity: 0.5;
+}
+
+/* Gambar bendera sendiri: lebar penuh, tinggi mengikuti rasio asli (bukan
+   dipotong 6rem lagi), object-fit:contain sebagai jaring pengaman terakhir. */
+#library-display-screen img.flag-img,
+#library-categories-screen img.flag-img,
+#continent-library-screen img.flag-img,
+#subdivision-library-screen img.flag-img,
+#territory-library-screen img.flag-img,
+#historical-library-screen img.flag-img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+}
+
+/* -- 4.4c Bottom sheet "Flags to Review": bendera disamakan dengan kartu Library -- */
+/* FIX bug kartu bendera meluber menutupi nama (terutama bendera persegi seperti Swiss):
+   #missed-flags-grid adalah flex-1 + overflow-y-auto di dalam panel ber-max-height, dan
+   kartunya overflow-hidden (min-height otomatis = 0). Begitu jumlah kartu cukup banyak
+   sampai melewati tinggi sheet (>= 3 baris), baris grid "auto" ikut DIPAKSA MENYUSUT agar
+   muat -- bukannya membiarkan sheet di-scroll. Kartu tertinggi (bendera persegi) kehilangan
+   tinggi, bingkainya mengecil, tapi gambarnya tetap setinggi aslinya -> meluber ke teks.
+   Sheet dengan 1-2 bendera selalu muat sehingga tidak pernah kena. Solusi: tiap baris
+   dikunci setinggi isi aslinya (max-content), dan sisanya di-scroll seperti seharusnya. */
+#missed-flags-grid {
+    grid-auto-rows: max-content;
+    align-content: start;
+}
+/* jaring pengaman: bingkai bendera tidak boleh lebih kecil dari gambarnya */
+#missed-flags-grid .lib-flag-card .flag-wrapper { flex-shrink: 0; }
+/* kartu sebaris disamakan tingginya (ikut bendera tertinggi); bendera yang lebih
+   pendek ditaruh di tengah bingkai, bukan menempel di atas dengan sisa putih di bawah */
+#missed-flags-grid .lib-flag-card .flag-img-frame { height: auto; }
+#missed-flags-grid img.flag-img {
+    display: block;
+    margin: 0 auto;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+}
+/* kartu Review tidak bisa diklik: matikan efek hover/tap milik kartu Library */
+#missed-flags-grid .lib-flag-card {
+    padding: 8px !important;
+    cursor: default;
+}
+#missed-flags-grid .lib-flag-card:hover,
+#missed-flags-grid .lib-flag-card:active {
+    transform: none;
+    border-color: var(--card-border-color) !important;
+    box-shadow: 0 var(--press) 0 var(--edge-card) !important;
+}
+
+/* tombol bookmark: badge 3D bundar, bukan bintang telanjang */
+.bookmark-btn {
+    top: 6px !important;
+    left: 6px !important;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0 !important;
+    border-radius: 9px;
+    background: rgba(13, 9, 28, 0.72);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    backdrop-filter: none;
+}
+.bookmark-btn:hover { transform: none; }
+.bookmark-btn:active { transform: translateY(1px); }
+
+.badge-unofficial {
+    background: var(--error-color);
+    border-radius: 8px;
+    box-shadow: 0 2px 0 var(--edge-error);
+}
+/* Source badge dulu duduk di dalam bingkai (bottom-left) dan menutupi bendera,
+   terutama yang sekarang tampil penuh tanpa rasio dipatok. Dipindah meleset ke
+   luar pojok kanan-bawah KARTU (bukan di atas gambarnya) -- pojok kiri-atas
+   sudah dipakai bookmark, kanan-atas sudah dipakai badge unofficial. */
+.flag-source-badge {
+    /* Teks sumber ("Wikimedia Commons") sering lebih lebar dari bingkai bendera
+       yang sekarang menyesuaikan bentuk asli (bisa sesempit ~100px) -> dikunci
+       max-width kecil + potong dengan elipsis, supaya tetap jadi pil ringkas
+       di pojok, bukan bilah yang melebar menutupi separuh kartu. */
+    position: absolute !important;
+    top: auto !important;
+    left: auto !important;
+    bottom: -8px !important;
+    right: -2px !important;   /* dulu -8px: nyaris menyentuh tepi kartu (padding kartu cuma 10px) */
+    width: auto !important;
+    max-width: 84px !important;
+    overflow: hidden !important;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.55rem !important;
+    padding: 3px 7px !important;
+    margin: 0 !important;
+    border-radius: 8px;
+    background: #1B1240 !important;
+    border: 2px solid var(--card-border-color);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+    backdrop-filter: none;
+}
+
+/* judul pengelompokan (Official / UN Member States, dst). Wrapper div-nya
+   (.col-span-full) SUDAH punya border-b-2 dari Tailwind -> h3 di sini TIDAK
+   diberi border-bottom lagi, dulu dobel-garis karena keduanya sama-sama ada. */
+#library-grid > div.col-span-full h3 {
+    gap: 10px;
+}
+#library-grid > div.col-span-full h3 i.fa-layer-group {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: rgba(123, 71, 245, 0.18);
+    opacity: 1 !important;
+    font-size: 13px;
+}
+
+
+/* Diminta: bendera tidak perlu zoom saat kartu di-hover/tap. */
+.lib-flag-card:hover .flag-img,
+.lib-flag-card:active .flag-img,
+.lib-flag-card.card-active .flag-img {
+    transform: none !important;
+}
+
+
+/* -- 4.4b Bottom sheet "Choose Quiz Type" (tombol Study Quiz di Bookmarks) --
+   Disamakan dengan gaya opsi bottom sheet Filter/Sort/Delete di History. */
+#bookmark-quiz-type-modal .pb-1 > button {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 2px solid #4B36A0;
+    border-radius: 14px;
+    background: #1F1838;
+    box-shadow: 0 3px 0 #0D091C;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#bookmark-quiz-type-modal .pb-1 > button:last-child { margin-bottom: 0; }
+#bookmark-quiz-type-modal .pb-1 > button:hover { background: #1F1838; }
+#bookmark-quiz-type-modal .pb-1 > button:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #0D091C;
+}
+#bookmark-quiz-type-modal .pb-1 > button i {
+    margin-top: 2px;
+    color: var(--primary-color);
+}
+
+
+/* -- 4.5 Bottom sheet detail cepat (tap kartu bendera) -- */
+#quick-sheet-img,
+#detail-flag-img {
+    border: 3px solid #fff;
+    border-radius: 10px;
+    box-shadow: 0 5px 0 rgba(10, 5, 28, 0.7);
+}
+/* Wrapper gambar jadi patokan posisi badge sumber. Karena badge-nya absolute (tidak ikut
+   menentukan lebar), wrapper selalu selebar bendera -- dulu badge ikut menentukan lebar
+   wrapper sehingga bisa lebih besar dari bendera & teksnya terpecah jadi 2 baris. */
+#library-quick-sheet .mb-4.flex.justify-center {
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+}
+/* Badge sumber di quick-sheet: tidak lagi menempel di pojok bendera,
+   tapi duduk di BAWAH bendera, rata tengah, satu baris, ukuran tetap kecil. */
+#library-quick-sheet #quick-sheet-source.flag-source-badge {
+    position: static !important;
+    order: 1;                         /* selalu setelah gambar / placeholder */
+    align-self: center;
+    margin: 10px 0 0 !important;      /* jarak dari bendera */
+    width: auto !important;
+    max-width: 100% !important;       /* satu baris; kepanjangan baru dipotong elipsis */
+    white-space: nowrap;
+    overflow: hidden !important;
+    text-overflow: ellipsis;
+}
+
+
+/* -- 4.6 Gerak -- */
+@media (prefers-reduced-motion: reduce) {
+    #library-categories-screen.active .accent-card { animation: none !important; }
+}
+
+/* -- Tombol ℹ️ catatan Library (libraryNotes.js) --
+   Gaya "tombol util" yang sama dengan ℹ️ di home screen (#info-btn):
+   squircle 3D, warna --util-* dari theme-game.css, turun 3px saat ditekan.
+   - .lib-title-wrap .lib-note-btn : di sebelah judul (layar pilih negara & judul halaman Library) -> ukuran penuh
+   - .lib-note-btn (di dalam grid)  : di sebelah judul tipe (mis. "Provinces") -> versi kompak */
+.lib-title-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lib-note-btn {
+    display: inline-grid; place-items: center;
+    flex-shrink: 0;
+    width: 28px; height: 28px; margin-bottom: 2px;
+    border-radius: 9px;
+    border: 2px solid var(--util-border, #7B67D9);
+    background: var(--util-bg, #3A2F73);
+    box-shadow: 0 2px 0 var(--util-edge, #1B1240);
+    color: #EDE9FE; font-size: 13px; line-height: 1;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.lib-title-wrap .lib-note-btn {
+    width: 36px; height: 36px; margin-bottom: 3px;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 var(--util-edge, #1B1240);
+    font-size: 15px;
+}
+.lib-note-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--util-edge, #1B1240); }
+.lib-title-wrap .lib-note-btn:active { transform: translateY(3px); }
+.lib-note-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+
+/* Teks modal catatan: dua paragraf dipisah baris kosong */
+#library-note-modal-text { white-space: pre-line; }
+
+.unofficial-sources {
+    display: flex; flex-direction: column; gap: 12px;
+    margin: 20px 0 8px; padding-top: 16px;
+    border-top: 2px dashed var(--dlg-border);
+    text-align: left; font-size: 12.5px;
+}
+.unofficial-sources.hidden { display: none; }
+.src-row { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.src-row > strong { font-weight: 700; color: var(--text-color); }
+.src-link {
+    display: inline-flex; align-items: baseline; gap: 6px; min-width: 0;
+    color: #60A5FA; text-decoration: underline; text-underline-offset: 3px;
+}
+.src-link-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src-link i { flex: 0 0 auto; font-size: 10px; }
+.src-link:active { color: #93C5FD; }
+
+#library-quick-sheet #quick-sheet-source.has-link {
+    pointer-events: auto; cursor: pointer; text-decoration: underline;
+}

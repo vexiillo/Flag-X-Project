@@ -122,15 +122,15 @@ export const allTerritoriesRaw = [
   ...azerbaijanNakhchivanIndependentCity.map(s => ({ ...s, country: "Azerbaijan", type: "Nakhchivan Independent City" })),
   
 // Australia
-  ...australiaExternalTerritories.map(s => ({ ...s, country: "Australia", type: "External Territories" })),
+  ...australiaExternalTerritories.map(s => ({ ...s, country: "Australia", type: "External Territories", remote: true })),
  
 // Brazil
   ...brazilSpecialStatus.map(s => ({ ...s, country: "Brazil", type: "Special Status" })),
   
   // France
-  ...franceOverseasCollectivities.map(s => ({ ...s, country: "France", type: "Overseas Collectivities" })),
-  ...franceOverseasTerritory.map(s => ({ ...s, country: "France", type: "Overseas Territory" })),
-  ...franceSpecialStatus.map(s => ({ ...s, country: "France", type: "Special Status" })),
+  ...franceOverseasCollectivities.map(s => ({ ...s, country: "France", type: "Overseas Collectivities", remote: true })),
+  ...franceOverseasTerritory.map(s => ({ ...s, country: "France", type: "Overseas Territory", remote: true })),
+  ...franceSpecialStatus.map(s => ({ ...s, country: "France", type: "Special Status", remote: true })),
   
   // India
   ...indiaUnionTerritories.map(s => ({ ...s, country: "India", type: "Union Territories" })),
@@ -140,9 +140,9 @@ export const allTerritoriesRaw = [
   
     // UK
   ...ukCrownDependencies.map(t => ({ ...t, country: "UK", type: "Crown Dependencies" })),
-  ...ukOverseasTerritories.map(t => ({ ...t, country: "UK", type: "Overseas Territories" })),
+  ...ukOverseasTerritories.map(t => ({ ...t, country: "UK", type: "Overseas Territories", remote: true })),
   
  // USA
-  ...usTerritories.map(t => ({ ...t, country: "USA", type: "Territories" })),
-  ...usMinorOutlyingIslands.map(t => ({ ...t, country: "USA", type: "Minor Outlying Islands" })),
+  ...usTerritories.map(t => ({ ...t, country: "USA", type: "Territories", remote: true })),
+  ...usMinorOutlyingIslands.map(t => ({ ...t, country: "USA", type: "Minor Outlying Islands", remote: true })),
 ];
