@@ -1941,7 +1941,7 @@ function renderLeaderboardRows(allData, tab) {
                       .sort((a, b) => (b.weeklyScore || 0) - (a.weeklyScore || 0));
     }
     let html = '';
-    if (!auth || !auth.currentUser) {
+    if (!isRealUser(auth && auth.currentUser)) {
         html += `
             <div class="bg-[rgba(var(--primary-color-rgb),0.14)] p-4 m-2 rounded-lg border border-[var(--primary-color)] text-center flex flex-col items-center gap-2 shadow-[0_0_15px_rgba(var(--primary-color-rgb),0.2)] mb-4">
                 <p class="text-sm font-semibold text-[var(--text-color)]">${translations[settings.language].leaderboardGuestCTA}</p>
@@ -2037,7 +2037,7 @@ function renderLeaderboardRows(allData, tab) {
         listContainer.style.transition = '';
         requestAnimationFrame(() => listContainer.classList.add('active-slide'));
     });
-    if (!auth || !auth.currentUser) document.getElementById('leaderboard-login-btn')?.addEventListener('click', handleLogin);
+    if (!isRealUser(auth && auth.currentUser)) document.getElementById('leaderboard-login-btn')?.addEventListener('click', handleLogin);
     playLeaderboardReveal();
 }
 function setLeaderboardSort(mode) {
