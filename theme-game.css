@@ -1,0 +1,1340 @@
+/* =====================================================================
+   FLAG-X · TEMA GAME — FASE 1 (token + material + tombol)
+   ---------------------------------------------------------------------
+   - Dimuat SETELAH style.css, jadi aturan di sini menang saat
+     specificity-nya sama. !important dipakai hanya di tempat style.css
+     sendiri sudah memakai !important.
+   - Tidak menyentuh JS. Perubahan di index.html cuma 2 baris.
+   - ROLLBACK: hapus baris <link ... theme-game.css> dari index.html.
+   - Mau lebih tipis/tebal? Ubah --press di :root.
+   ===================================================================== */
+
+
+/* ---------- 1. TOKEN ------------------------------------------------- */
+:root {
+    /* Permukaan solid (pengganti kaca semi-transparan). Palet ungu tetap. */
+    --card-bg-color: #211A3B;
+    --card-border-color: #3A2E66;
+    --input-bg-color: #1A1430;
+
+    /* "Edge" = sisi bawah tombol/kartu yang bikin efek 3D */
+    --edge-primary: #4A2AA6;
+    --edge-secondary: #0D091C;
+    --edge-card: #0D091C;
+    --edge-success: #0C4A24;
+    --edge-error: #8B1A22;
+    --press: 4px;
+
+    /* Tombol utilitas (header, feedback, scroll-to-top, info): lebih terang dari latarnya */
+    --util-bg: #3A2F73;
+    --util-border: #7B67D9;
+    --util-edge: #1B1240;
+
+        /* Font tampilan: judul, tombol, angka. Teks isi tetap Poppins. */
+    --font-game: 'Fredoka', 'Plus Jakarta Sans', 'Poppins', sans-serif;
+
+    /* Panel kaca (tepi shiny): dipakai Starter Flags & results kuis */
+    --glass-border: 2px solid rgba(255, 255, 255, 0.16);
+    --glass-bg: linear-gradient(180deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.22));
+    --glass-shine: inset 0 3px 0 rgba(255, 255, 255, 0.05);
+    --glass-radius: 22px;
+}
+
+
+/* ---------- 2. TIPOGRAFI --------------------------------------------- */
+/* :not([class*="fa-"]) menjaga ikon Font Awesome supaya tidak ikut berganti font */
+h1, h2, h3, h4, h5, h6,
+button, .btn,
+.font-bold:not([class*="fa-"]),
+.font-extrabold:not([class*="fa-"]),
+.font-black:not([class*="fa-"]),
+#score, #timer, #question-counter, #quiz-prompt, #fotd-name,
+#results-breakdown > div > div:nth-child(2),
+.screen.active h1, .screen.active h2, .screen.active h3,
+.modal h3, .bottom-sheet-panel h3 {
+    font-family: var(--font-game) !important;
+}
+#options-container button::before { font-family: var(--font-game); }
+
+button, .btn, .nav-item {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+
+/* ---------- 3. LATAR: dot-grid tipis --------------------------------- */
+/* Di atas mesh gradient (html::before), di bawah globe (body::before) */
+html::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1.5px, transparent 1.6px);
+    background-size: 28px 28px;
+}
+
+
+/* ---------- 4. MATERIAL: solid, tanpa blur --------------------------- */
+.card {
+    background-color: var(--card-bg-color);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1.5px solid var(--card-border-color);
+    box-shadow: 0 3px 0 var(--edge-card);
+}
+.status-badge,
+.flag-source-badge,
+.bottom-nav,
+.toast-msg,
+.desktop-sidebar,
+.desktop-sidebar-collapse-btn,
+.desktop-header,
+#fotd-container {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+#fotd-container { box-shadow: 0 var(--press) 0 var(--edge-primary); }
+
+/* Toast: dulu 15% transparan + blur, sekarang harus solid supaya terbaca */
+.toast-msg {
+    background: #251C4B;
+    box-shadow: 0 var(--press) 0 var(--edge-card), inset 4px 0 0 var(--primary-color);
+}
+
+
+/* ---------- 5. TOMBOL 3D --------------------------------------------- */
+/* Hover-lift bawaan dimatikan: di layar sentuh :hover "nyangkut" setelah tap */
+.btn:hover { transform: none; }
+
+/* Primary */
+/* FAB bulat (#feedback-btn, #scroll-to-top-btn) sengaja tidak ikut jadi kotak */
+.btn.btn-primary:not(.rounded-full):not(#feedback-btn):not(#scroll-to-top-btn) { border-radius: 16px !important; }
+.btn.btn-primary {
+    box-shadow: 0 var(--press) 0 var(--edge-primary);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+}
+.btn.btn-primary:hover {
+    background-position: 0 0;
+    transform: none;
+    box-shadow: 0 var(--press) 0 var(--edge-primary);
+}
+.btn.btn-primary:active:not(:disabled) {
+    transform: translateY(var(--press));
+    box-shadow: 0 0 0 var(--edge-primary);
+}
+
+/* Secondary */
+.btn.btn-secondary:not(.rounded-full) { border-radius: 16px !important; }
+.btn.btn-secondary {
+    border: 2px solid var(--card-border-color);
+    box-shadow: 0 var(--press) 0 var(--edge-secondary);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn.btn-secondary:hover {
+    transform: none;
+    box-shadow: 0 var(--press) 0 var(--edge-secondary);
+}
+.btn.btn-secondary:active:not(:disabled) {
+    transform: translateY(var(--press));
+    box-shadow: 0 0 0 var(--edge-secondary);
+}
+
+/* Tombol merah (End Quiz, dll.) dan tombol ungu polos yang warnanya dari Tailwind */
+.btn[class*="bg-[var(--error-color)]"] {
+    border-radius: 14px;
+    box-shadow: 0 var(--press) 0 var(--edge-error);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+}
+.btn[class*="bg-[var(--error-color)]"]:active:not(:disabled) {
+    transform: translateY(var(--press));
+    box-shadow: 0 0 0 var(--edge-error);
+}
+.btn[class*="bg-[var(--primary-color)]"] {
+    border-radius: 14px;
+    box-shadow: 0 var(--press) 0 var(--edge-primary);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+}
+.btn[class*="bg-[var(--primary-color)]"]:active:not(:disabled) {
+    transform: translateY(var(--press));
+    box-shadow: 0 0 0 var(--edge-primary);
+}
+
+/* CTA lain yang warnanya dari CSS/inline, bukan dari .btn-primary */
+.btn.fun-fact-btn {
+    border-radius: 12px;
+    box-shadow: 0 var(--press) 0 var(--edge-primary);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.btn.fun-fact-btn:active:not(:disabled) {
+    transform: translateY(var(--press));
+    box-shadow: 0 0 0 var(--edge-primary);
+}
+#close-streak-milestone-btn {
+    border-radius: 16px;
+    box-shadow: 0 var(--press) 0 #B45309;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#close-streak-milestone-btn:active {
+    transform: translateY(var(--press));
+    box-shadow: 0 0 0 #B45309;
+}
+
+/* Hover halus hanya untuk perangkat dengan mouse */
+@media (hover: hover) {
+    .btn.btn-primary:hover { filter: brightness(1.08); }
+}
+
+/* Fokus keyboard tetap kelihatan */
+.btn:focus-visible,
+#options-container button:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.85);
+    outline-offset: 2px;
+}
+
+
+/* ---------- 6. OPSI JAWABAN (kuis) ----------------------------------- */
+/* Warna feedback dibuat lebih gelap hanya di dalam daftar opsi, supaya
+   teks putih lolos kontras (hijau lama 3,1:1 -> 5,0:1). ✓/✗ sudah ada di style.css. */
+#options-container {
+    --success-color: #15803D;
+    --success-color-rgb: 21, 128, 61;
+    --error-color: #DC2626;
+    --error-color-rgb: 220, 38, 38;
+}
+#options-container button {
+    background-color: var(--secondary-color);
+    box-shadow: 0 var(--press) 0 var(--edge-secondary);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+#options-container button:hover:not(:disabled) {
+    box-shadow: 0 var(--press) 0 var(--edge-secondary);
+}
+#options-container button:active:not(:disabled) {
+    transform: translateY(var(--press));
+    box-shadow: 0 0 0 var(--edge-secondary);
+}
+#options-container button.correct {
+    box-shadow: 0 var(--press) 0 var(--edge-success), 0 0 18px rgba(34, 197, 94, 0.35);
+}
+#options-container button.incorrect {
+    box-shadow: 0 var(--press) 0 var(--edge-error);
+}
+
+
+/* ---------- 7. BOTTOM NAV: tab bar ala game --------------------------- */
+.bottom-nav {
+    background-color: var(--secondary-color);
+    border-top: 3px solid var(--card-border-color) !important;
+    border-radius: 24px 24px 0 0 !important;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.05);
+}
+.nav-item {
+    font-weight: 600;
+    color: #9A93BF;
+    -webkit-tap-highlight-color: transparent;
+}
+.nav-item.active { color: #fff; font-weight: 700; }
+.nav-item i,
+.nav-item span {
+    transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.nav-item:active:not(.active) i { transform: scale(0.88); }
+
+/* Tab aktif (selain Home) = "keycap" yang terangkat: pill + isi naik 4px */
+.nav-pill::before {
+    transform: translateY(-4px);
+    box-shadow: 0 var(--press) 0 var(--edge-primary), inset 0 3px 0 rgba(255, 255, 255, 0.3);
+}
+.nav-item.active:not(#nav-home) i,
+.nav-item.active:not(#nav-home) span {
+    transform: translateY(-4px);
+}
+.nav-item.active:not(#nav-home) i {
+    animation: hxNavPop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* Home = tombol tengah besar dengan cincin pemisah */
+#nav-home i {
+    width: 54px;
+    height: 54px;
+    border: 5px solid var(--secondary-color);
+    font-size: 1.15rem !important;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#nav-home span { top: -8px; }
+#nav-home i,
+#nav-home:hover i {
+    transform: translateY(-16px);
+    box-shadow: 0 5px 0 var(--edge-primary), inset 0 3px 0 rgba(255, 255, 255, 0.3);
+}
+#nav-home.active i,
+#nav-home.active:hover i {
+    box-shadow: 0 5px 0 var(--edge-primary), 0 0 0 4px rgba(236, 65, 177, 0.35), inset 0 3px 0 rgba(255, 255, 255, 0.3);
+}
+#nav-home:active i,
+#nav-home.active:active i {
+    transform: translateY(-11px);
+    box-shadow: 0 0 0 var(--edge-primary), inset 0 3px 0 rgba(255, 255, 255, 0.3);
+}
+
+
+/* ---------- 8. PROGRESS BAR TEBAL (kuis) ----------------------------- */
+#quiz-progress-wrapper,
+#timer-bar-wrapper {
+    height: 12px;
+    border-width: 2px;
+    background-color: var(--input-bg-color);
+}
+#quiz-progress-fill,
+#timer-bar-fill {
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.28);
+}
+
+
+/* ---------- 9. KARTU KECIL (tile) ------------------------------------ */
+/* style.css memakai !important di sini, jadi override ini juga !important */
+.accent-card,
+.lib-flag-card,
+#results-breakdown > div,
+#history-list > div:not(.history-empty-state),
+#leaderboard-list .rounded-xl:not(.border-2) {
+    border: 2px solid var(--card-border-color) !important;
+    box-shadow: 0 var(--press) 0 var(--edge-card) !important;
+}
+.accent-card {
+    transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.2s ease;
+}
+.accent-card:hover { transform: none; }
+.accent-card:active {
+    transform: translateY(var(--press));
+    box-shadow: 0 0 0 var(--edge-card) !important;
+}
+
+
+/* ---------- 11. HEADER (bar HUD) -------------------------------------- */
+/* Header hanya tampil di bawah 1024px; di desktop dipakai sidebar/desktop-header */
+@media (max-width: 1023px) {
+    #app-header {
+        background: var(--secondary-color);
+        border-bottom: 2px solid var(--card-border-color);
+        border-radius: 0 0 22px 22px;
+        box-shadow: 0 4px 0 var(--edge-card);
+    }
+    /* Header lebih tinggi supaya kapsul XP punya ruang napas atas & bawah */
+    #app-header > div {
+        min-height: 80px;
+    }
+}
+
+/* Tombol menu & lonceng: squircle 3D yang jelas terpisah dari latar header */
+#profile-btn,
+#notification-bell-btn {
+    border-radius: 14px !important;
+    border: 2px solid var(--util-border);
+    background: var(--util-bg);
+    box-shadow: 0 3px 0 var(--util-edge);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#profile-btn:hover,
+#notification-bell-btn:hover {
+    transform: none;
+    background: var(--util-bg);
+    box-shadow: 0 3px 0 var(--util-edge);
+}
+#profile-btn:active,
+#notification-bell-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--util-edge);
+}
+#profile-btn i,
+#notification-bell-btn i {
+    color: #EDE9FE;
+}
+.notif-dot {
+    background: #EC41B1;
+    border-color: var(--util-bg);
+    animation: hxDot 1.8s ease-in-out infinite;
+}
+
+/* Kapsul XP: solid, bar lebih tebal, badge level emas */
+#totalscore-container {
+    padding: 5px 12px 6px;
+    border: 2px solid var(--util-border);
+    border-radius: 16px;
+    background: var(--util-bg);
+    box-shadow: 0 3px 0 var(--util-edge);
+}
+#totalscore-container:active {
+    transform: translate(-50%, calc(-50% + 3px)) !important;
+    box-shadow: 0 0 0 var(--util-edge);
+}
+/* angka XP: gradasi violet lama terlalu gelap di atas fill baru (2,2:1) -> lavender terang (>=6:1) */
+#totalscore-value {
+    background-image: linear-gradient(90deg, #C4B5FD, #F0E7FF);
+}
+#level-badge {
+    border: 0;
+    border-bottom: 3px solid #A16207;
+    border-radius: 999px;
+    background: #FACC15;
+    color: #422006;
+    box-shadow: none;
+}
+#totalscore-container > div:last-child {
+    height: 8px;
+    border: 2px solid #5B4BA8;
+    background: #160F2E !important;
+}
+#header-xp-progress-bar {
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+/* Layar sempit: kapsul XP dipadatkan supaya tidak menabrak tombol menu/lonceng */
+@media (max-width: 340px) {
+    #totalscore-container { padding: 5px 10px 6px; }
+    #totalscore-container .fa-star { display: none; }
+    #level-badge { min-width: 52px; }
+}
+
+
+/* ---------- 12. TOMBOL MELAYANG: feedback & scroll-to-top ------------- */
+/* Posisi & aturan tampil/sembunyi tetap dari style.css; di sini hanya bentuk & warna */
+#scroll-to-top-btn,
+#feedback-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px !important;
+    border: 2px solid var(--util-border);
+    background: var(--util-bg) !important;
+    background-image: none !important;
+    color: #EDE9FE;
+    font-size: 18px;
+    box-shadow: 0 4px 0 var(--util-edge);
+}
+#feedback-btn {
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#feedback-btn:hover {
+    transform: none;
+    box-shadow: 0 4px 0 var(--util-edge);
+}
+#feedback-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--util-edge);
+}
+#scroll-to-top-btn.show:hover {
+    transform: none;
+    box-shadow: 0 4px 0 var(--util-edge);
+}
+#scroll-to-top-btn.show:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--util-edge);
+    transition-duration: 0.06s;
+}
+
+@keyframes hxNavPop {
+    0%   { transform: translateY(2px) scale(0.7); }
+    60%  { transform: translateY(-8px) scale(1.2); }
+    100% { transform: translateY(-4px) scale(1); }
+}
+@keyframes hxDot {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.25); }
+}
+
+
+/* ---------- 14. OVERLAY: dialog, bottom sheet, hamburger drawer -------- */
+:root { --dlg-border: #5B4BA8; }
+
+/* Scrim lebih gelap (tanpa blur) supaya fokus ke overlay */
+.modal { background-color: rgba(6, 3, 18, 0.74); }
+.bottom-sheet-overlay { background-color: rgba(6, 3, 18, 0.72); }
+
+/* Tombol tutup (X): squircle 3D senada tombol header */
+.sheet-close-btn {
+    top: 12px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    color: #EDE9FE;
+    background: var(--util-bg);
+    border: 2px solid var(--util-border);
+    box-shadow: 0 3px 0 var(--util-edge);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.sheet-close-btn:hover { color: #fff; background: var(--util-bg); }
+.sheet-close-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--util-edge); }
+
+/* --- Dialog (modal di tengah) --- */
+.modal > .card {
+    border: 2px solid var(--dlg-border);
+    border-radius: 24px;
+    box-shadow: 0 6px 0 #0D091C, 0 28px 40px -16px rgba(0, 0, 0, 0.6);
+    animation: hxDialogIn 0.36s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+/* Dialog info (.glass-fun-fact) memakai !important di style.css, jadi disamakan di sini */
+.modal > .card.glass-fun-fact {
+    background: var(--card-bg-color) !important;
+    border: 2px solid var(--dlg-border) !important;
+    box-shadow: 0 6px 0 #0D091C, 0 28px 40px -16px rgba(0, 0, 0, 0.6) !important;
+}
+/* Konfirmasi: ikon jadi badge merah 3D */
+#confirm-action-modal > .card > div:first-child {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: var(--error-color);
+    color: #fff;
+    box-shadow: 0 4px 0 var(--edge-error);
+}
+#confirm-action-modal > .card > div:first-child i { font-size: 24px; }
+
+/* Perayaan (level up, streak): kartu ungu pekat dengan sinar berputar */
+#level-up-modal > .card,
+#streak-milestone-modal > .card,
+#achievement-unlock-modal > .card {
+    background: linear-gradient(140deg, #4B2FB8 0%, #3A2394 45%, #6B2A9E 100%) !important;
+    border: 2px solid #8B6CF7 !important;
+    box-shadow: 0 7px 0 #241466, 0 28px 40px -16px rgba(0, 0, 0, 0.6) !important;
+}
+#level-up-modal > .card::before,
+#streak-milestone-modal > .card::before,
+#achievement-unlock-modal > .card::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -100px;
+    width: 360px;
+    height: 360px;
+    margin-left: -180px;
+    background: repeating-conic-gradient(rgba(255, 255, 255, 0.11) 0 9deg, transparent 9deg 24deg);
+    -webkit-mask: radial-gradient(circle, #000 0%, transparent 68%);
+    mask: radial-gradient(circle, #000 0%, transparent 68%);
+    pointer-events: none;
+    animation: hxRays 28s linear infinite;
+}
+/* teks di atas ungu pekat: naikkan kontras */
+#level-up-modal > .card .text-subtle,
+#streak-milestone-modal > .card .text-subtle,
+#achievement-unlock-modal > .card .text-subtle {
+    color: #DDD6FE !important;
+}
+#new-level-display { color: #FDE047 !important; }
+#close-level-up-btn,
+#close-achievement-unlock-btn {
+    background-image: none !important;
+    background-color: #FACC15 !important;
+    color: #422006 !important;
+    box-shadow: 0 5px 0 #A16207 !important;
+}
+#close-level-up-btn:active:not(:disabled),
+#close-achievement-unlock-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 #A16207 !important;
+}
+#close-streak-milestone-btn { box-shadow: 0 5px 0 #9A3412; }
+#close-streak-milestone-btn:active { box-shadow: 0 0 0 #9A3412; }
+
+/* --- Bottom sheet --- */
+.bottom-sheet-panel {
+    background: var(--secondary-color);
+    border: 2px solid var(--dlg-border);
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.06), 0 -12px 40px rgba(0, 0, 0, 0.45);
+    animation: hxSheetUp 0.4s cubic-bezier(0.2, 1.05, 0.3, 1) both;
+}
+.bottom-sheet-panel.glass-fun-fact {
+    background: var(--secondary-color) !important;
+    border: 2px solid var(--dlg-border) !important;
+    border-bottom: 0 !important;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.06), 0 -12px 40px rgba(0, 0, 0, 0.45) !important;
+}
+.bottom-sheet-panel::before { display: none; }
+.bottom-sheet-handle {
+    width: 48px;
+    height: 5px;
+    background: var(--dlg-border);
+}
+#level-info-panel ul { font-size: 12.5px; }
+#level-info-panel li:last-child { font-size: 12px; }
+
+/* --- Hamburger drawer --- */
+.side-drawer-panel {
+    background: var(--secondary-color);
+    border-right: 3px solid var(--dlg-border);
+    border-radius: 0 26px 26px 0;
+    box-shadow: 6px 0 0 #0D091C, 18px 0 40px rgba(0, 0, 0, 0.45);
+    animation: hxDrawerIn 0.38s cubic-bezier(0.2, 1.05, 0.3, 1) both;
+}
+#username-input {
+    background: #160F2E !important;
+    border: 2px solid var(--dlg-border) !important;
+    border-radius: 14px !important;
+}
+#username-input:focus { border-color: #A78BFA !important; }
+
+/* Kartu pilihan (bahasa, kesulitan, tipe feedback): tombol 3D, aktif = ungu */
+.custom-radio-card {
+    border: 2px solid #4B36A0;
+    border-radius: 14px;
+    background: #1F1838;
+    color: #B7B0D8;
+    box-shadow: 0 3px 0 #0D091C;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.custom-radio-card:hover {
+    background: #1F1838;
+    border-color: #4B36A0;
+    color: #B7B0D8;
+}
+.custom-radio-card:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #0D091C;
+}
+.custom-radio-card.active,
+.custom-radio-card.active:hover {
+    background: var(--primary-color);
+    border-color: #A78BFA;
+    color: #fff;
+    box-shadow: 0 3px 0 var(--edge-primary), inset 0 3px 0 rgba(255, 255, 255, 0.22);
+}
+.custom-radio-card.active:active {
+    box-shadow: 0 0 0 var(--edge-primary), inset 0 3px 0 rgba(255, 255, 255, 0.22);
+}
+.custom-radio-dot { border-color: #8B85A8; }
+.custom-radio-card.active .custom-radio-dot {
+    border-color: #fff;
+    background: #fff;
+    box-shadow: none;
+}
+
+@keyframes hxDialogIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.86); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes hxSheetUp {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+}
+@keyframes hxDrawerIn {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(0); }
+}
+@keyframes hxRays {
+    to { transform: rotate(360deg); }
+}
+
+
+/* ---------- 15. HAMBURGER DRAWER: profil & pengaturan ala game --------- */
+.side-drawer-panel {
+    background-color: var(--secondary-color);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1.5px, transparent 1.6px);
+    background-size: 26px 26px;
+    background-attachment: local;
+}
+#hamburger-drawer.active #profile-panel { animation: hxDrawerRise 0.5s cubic-bezier(0.2, 1, 0.3, 1) 0.12s both; }
+#hamburger-drawer.active #settings-panel { animation: hxDrawerRise 0.5s cubic-bezier(0.2, 1, 0.3, 1) 0.24s both; }
+#hamburger-drawer.active #contact-panel { animation: hxDrawerRise 0.5s cubic-bezier(0.2, 1, 0.3, 1) 0.36s both; }
+
+/* Kartu ungu pekat (hero login & kartu tamu): bintang besar + dot-grid */
+#auth-logged-in > div:first-child,
+#auth-logged-out {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(140deg, #4B2FB8 0%, #3A2394 50%, #6B2A9E 100%) !important;
+}
+#auth-logged-in > div:first-child::before,
+#auth-logged-out::before {
+    content: "";
+    position: absolute;
+    left: -22px;
+    top: -26px;
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.08);
+    clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+    pointer-events: none;
+}
+#auth-logged-in > div:first-child::after,
+#auth-logged-out::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1.5px, transparent 1.6px);
+    background-size: 22px 22px;
+    pointer-events: none;
+}
+
+/* --- Profil (sudah login) --- */
+#auth-logged-in > div:first-child {
+    padding: 32px 20px 22px;
+    border-bottom: 3px solid #241466;
+}
+#auth-logged-in .profile-avatar-ring {
+    padding: 4px;
+    background: linear-gradient(135deg, #FFF3B0, #FACC15 50%, #F59E0B);
+    animation: none;
+    box-shadow: 0 5px 0 #A16207, 0 0 0 5px rgba(255, 255, 255, 0.14);
+}
+#auth-logged-in .profile-avatar-ring > div { width: 88px; height: 88px; }
+#profile-name {
+    margin-top: 16px;
+    font-size: 24px;
+    line-height: 1.1;
+    color: #fff;
+    text-shadow: 0 3px 0 rgba(28, 12, 80, 0.9);
+}
+#profile-member-since {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    color: #DDD6FE !important;
+}
+#profile-member-since:empty { display: none; }
+#auth-logged-in > div:last-child {
+    padding: 16px;
+    gap: 12px;
+    border-top-width: 0;
+}
+
+/* Kartu statistik: rank emas + tiga ubin berwarna */
+#profile-panel div.rounded-2xl {
+    background: linear-gradient(160deg, #2E2456 0%, #221B40 100%) !important;
+    border: 2px solid var(--dlg-border) !important;
+    border-radius: 20px;
+    box-shadow: 0 5px 0 #0D091C;
+}
+#profile-rank-stat {
+    font-size: 46px;
+    color: #FDE047;
+    text-shadow: 0 3px 0 #92400E;
+}
+#profile-panel [data-translate-key="profileGlobalRank"] {
+    font-size: 11px;
+    color: #FCD34D;
+}
+#profile-panel .mx-3.mb-3.rounded-xl {
+    background: transparent !important;
+    border: 0 !important;
+    overflow: visible;
+}
+#profile-panel .grid.grid-cols-3 { gap: 8px; }
+#profile-panel .grid.grid-cols-3 > div {
+    padding: 10px 4px 9px;
+    border: 2px solid #4B36A0;
+    border-bottom: 4px solid #4B36A0;
+    border-radius: 14px;
+    background: #1B1433;
+}
+#profile-panel .grid.grid-cols-3 > div:nth-child(1) { border-bottom-color: #F97316; }
+#profile-panel .grid.grid-cols-3 > div:nth-child(2) { border-bottom-color: #7B47F5; }
+#profile-panel .grid.grid-cols-3 > div:nth-child(3) { border-bottom-color: #F59E0B; }
+#profile-panel .grid.grid-cols-3 span.font-black { font-size: 22px; }
+#profile-panel .grid.grid-cols-3 [data-translate-key] { font-size: 10px; }
+#profile-panel .grid.grid-cols-3 i { font-size: 16px; }
+
+/* Achievement: kartu emas dengan badge, chip hitungan, dan bar tebal */
+#open-achievement-sheet-btn,
+#guest-achievement-btn {
+    border: 2px solid rgba(250, 204, 21, 0.55) !important;
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(250, 204, 21, 0.16), rgba(250, 204, 21, 0.05)) !important;
+    box-shadow: 0 5px 0 #3D2F06;
+}
+#open-achievement-sheet-btn .fa-award,
+#guest-achievement-btn .fa-award {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: #FACC15;
+    color: #422006 !important;
+    font-size: 14px;
+    box-shadow: 0 3px 0 #A16207;
+}
+#profile-achievement-count,
+#guest-achievement-count {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.18);
+    border: 2px solid rgba(250, 204, 21, 0.4);
+    font-size: 12px;
+}
+#open-achievement-sheet-btn .h-1,
+#guest-achievement-btn .h-1 {
+    height: 10px;
+    border: 2px solid rgba(250, 204, 21, 0.35);
+    border-radius: 999px;
+    background: #160F2E !important;
+}
+#profile-achievement-progress-bar,
+#guest-achievement-progress-bar {
+    border-radius: 999px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Tombol akun */
+#logout-btn {
+    border: 2px solid #8B1A22 !important;
+    border-radius: 16px;
+    background: #3A1520 !important;
+    color: #FCA5A5 !important;
+    box-shadow: 0 4px 0 #240A10;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#logout-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #240A10; }
+
+/* --- Kartu tamu (belum login) --- */
+#auth-logged-out {
+    margin: 16px 16px 4px;
+    padding: 26px 18px 20px;
+    border: 2px solid #8B6CF7;
+    border-radius: 24px;
+    box-shadow: 0 6px 0 #241466;
+}
+#auth-logged-out > * { position: relative; z-index: 1; }
+#auth-logged-out > div:first-child {
+    border: 3px dashed rgba(255, 255, 255, 0.5) !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+}
+#auth-logged-out > div:first-child i { color: #EDE9FE !important; }
+#auth-logged-out p.font-bold {
+    font-size: 20px;
+    color: #fff;
+    text-shadow: 0 3px 0 rgba(28, 12, 80, 0.9);
+}
+#auth-logged-out [data-translate-key="loginPrompt"] { color: #DDD6FE !important; }
+#login-google-btn {
+    background-image: none !important;
+    background-color: #fff !important;
+    color: #1F2937 !important;
+    box-shadow: 0 5px 0 #B4B0CC !important;
+}
+#login-google-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 #B4B0CC !important;
+}
+
+/* --- Pengaturan: tiap grup jadi kartu dengan badge ikon --- */
+#settings-panel { padding: 14px; }
+#settings-panel .settings-radio-row > label { min-width: 0; }
+#settings-panel .custom-radio-card {
+    gap: 5px;
+    padding: 8px 6px;
+    font-size: 0.78rem;
+}
+#settings-panel > h4 {
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #E2E8F0;
+}
+#settings-panel > h4 > i {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--primary-color);
+    color: #fff;
+    font-size: 14px;
+    box-shadow: 0 3px 0 var(--edge-primary);
+}
+#settings-panel > div {
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 2px solid #4B36A0;
+    border-radius: 18px;
+    background: #1F1838;
+    box-shadow: 0 4px 0 #0D091C;
+}
+#settings-panel > div h4,
+#contact-panel h4 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 15px;
+    color: #F5F3FF;
+}
+#settings-panel > div h4::before,
+#contact-panel h4::before {
+    content: "";
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 9px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 15px;
+}
+h4[data-translate-key="settingsLanguage"]::before {
+    background-color: #3B82F6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23fff' d='M352 256c0 22.2-1.2 43.6-3.3 64l-185.3 0c-2.2-20.4-3.3-41.8-3.3-64s1.2-43.6 3.3-64l185.3 0c2.2 20.4 3.3 41.8 3.3 64zm28.8-64l123.1 0c5.3 20.5 8.1 41.9 8.1 64s-2.8 43.5-8.1 64l-123.1 0c2.1-20.6 3.2-42 3.2-64s-1.1-43.4-3.2-64zm112.6-32l-116.7 0c-10-63.9-29.8-117.4-55.3-151.6c78.3 20.7 142 77.5 171.9 151.6zm-149.1 0l-176.6 0c6.1-36.4 15.5-68.6 27-94.7c10.5-23.6 22.2-40.7 33.5-51.5C239.4 3.2 248.7 0 256 0s16.6 3.2 27.8 13.8c11.3 10.8 23 27.9 33.5 51.5c11.6 26 20.9 58.2 27 94.7zm-209 0L18.6 160C48.6 85.9 112.2 29.1 190.6 8.4C165.1 42.6 145.3 96.1 135.3 160zM8.1 192l123.1 0c-2.1 20.6-3.2 42-3.2 64s1.1 43.4 3.2 64L8.1 320C2.8 299.5 0 278.1 0 256s2.8-43.5 8.1-64zM194.7 446.6c-11.6-26-20.9-58.2-27-94.6l176.6 0c-6.1 36.4-15.5 68.6-27 94.6c-10.5 23.6-22.2 40.7-33.5 51.5C272.6 508.8 263.3 512 256 512s-16.6-3.2-27.8-13.8c-11.3-10.8-23-27.9-33.5-51.5zM135.3 352c10 63.9 29.8 117.4 55.3 151.6C112.2 482.9 48.6 426.1 18.6 352l116.7 0zm358.1 0c-30 74.1-93.6 130.9-171.9 151.6c25.5-34.2 45.2-87.7 55.3-151.6l116.7 0z'/%3E%3C/svg%3E");
+    box-shadow: 0 3px 0 #1E40AF;
+}
+h4[data-translate-key="settingsDifficulty"]::before {
+    background-color: #F97316;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23fff' d='M349.4 44.6c5.9-13.7 1.5-29.7-10.6-38.5s-28.6-8-39.9 1.8l-256 224c-10 8.8-13.6 22.9-8.9 35.3S50.7 288 64 288l111.5 0L98.6 467.4c-5.9 13.7-1.5 29.7 10.6 38.5s28.6 8 39.9-1.8l256-224c10-8.8 13.6-22.9 8.9-35.3s-16.6-20.7-30-20.7l-111.5 0L349.4 44.6z'/%3E%3C/svg%3E");
+    box-shadow: 0 3px 0 #9A3412;
+}
+h4[data-translate-key="settingsTypeName"]::before {
+    background-color: #14B8A6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath fill='%23fff' d='M64 64C28.7 64 0 92.7 0 128L0 384c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64L64 64zm16 64l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM64 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zm80-176c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM160 336c0-8.8 7.2-16 16-16l224 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-224 0c-8.8 0-16-7.2-16-16l0-32zM272 128l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM256 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zM368 128l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM352 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zM464 128l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM448 240c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32zm16 80l32 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16z'/%3E%3C/svg%3E");
+    box-shadow: 0 3px 0 #115E59;
+}
+h4[data-translate-key="settingsSound"]::before {
+    background-color: #EC41B1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 512'%3E%3Cpath fill='%23fff' d='M533.6 32.5C598.5 85.2 640 165.8 640 256s-41.5 170.7-106.4 223.5c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C557.5 398.2 592 331.2 592 256s-34.5-142.2-88.7-186.3c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5zM473.1 107c43.2 35.2 70.9 88.9 70.9 149s-27.7 113.8-70.9 149c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C475.3 341.3 496 301.1 496 256s-20.7-85.3-53.2-111.8c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5zm-60.5 74.5C434.1 199.1 448 225.9 448 256s-13.9 56.9-35.4 74.5c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C393.1 284.4 400 271 400 256s-6.9-28.4-17.7-37.3c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5zM301.1 34.8C312.6 40 320 51.4 320 64l0 384c0 12.6-7.4 24-18.9 29.2s-25 3.1-34.4-5.3L131.8 352 64 352c-35.3 0-64-28.7-64-64l0-64c0-35.3 28.7-64 64-64l67.8 0L266.7 40.1c9.4-8.4 22.9-10.4 34.4-5.3z'/%3E%3C/svg%3E");
+    box-shadow: 0 3px 0 #9D174D;
+}
+h4[data-translate-key="settingsContact"]::before {
+    background-color: #7B47F5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23fff' d='M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48L48 64zM0 176L0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-208L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z'/%3E%3C/svg%3E");
+    box-shadow: 0 3px 0 var(--edge-primary);
+}
+#sound-toggle-track,
+#type-name-toggle-track {
+    border: 2px solid var(--dlg-border);
+    background: #160F2E;
+    box-shadow: 0 3px 0 #0D091C;
+}
+#sound-toggle-track[class*="bg-[var(--primary-color)]"],
+#type-name-toggle-track[class*="bg-[var(--primary-color)]"] {
+    background: var(--primary-color);
+    border-color: #A78BFA;
+    box-shadow: 0 3px 0 var(--edge-primary);
+}
+#sound-toggle-thumb,
+#type-name-toggle-thumb { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+
+/* --- Kontak --- */
+#contact-panel {
+    margin: 0 16px 20px;
+    padding: 14px;
+    border: 2px solid #4B36A0;
+    border-radius: 18px;
+    background: #1F1838;
+    box-shadow: 0 4px 0 #0D091C;
+}
+#contact-panel > div {
+    padding-top: 0;
+    border-top-width: 0;
+}
+#contact-panel .flex.justify-center { gap: 12px; }
+#contact-panel a {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 2px solid #4B36A0;
+    border-radius: 16px;
+    background: #2A2148;
+    color: #C4B5FD;
+    font-size: 22px;
+    box-shadow: 0 4px 0 #0D091C;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#contact-panel a:active { transform: translateY(4px); box-shadow: 0 0 0 #0D091C; }
+#contact-panel [data-translate-key="versionInfo"] {
+    display: table;
+    margin: 14px auto 0;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.25);
+    font-size: 11px;
+}
+
+@keyframes hxDrawerRise {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+}
+
+
+/* ---------- 16. TOAST ------------------------------------------------- */
+.toast-container {
+    top: calc(96px + env(safe-area-inset-top, 0px));
+    gap: 12px;
+}
+@media (max-width: 1023px) {
+    .toast-container {
+        left: 16px;
+        right: 16px;
+        margin: 0 auto;
+        width: min(380px, calc(100vw - 32px));
+    }
+}
+.toast-msg {
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px 24px 12px;
+    background: #2B2160;
+    border: 2px solid var(--util-border);
+    border-radius: 18px;
+    box-shadow: 0 5px 0 #0D091C, 0 18px 30px -12px rgba(0, 0, 0, 0.6), inset 0 3px 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(-18px) scale(0.92);
+    transition: transform 0.38s cubic-bezier(0.2, 1.3, 0.4, 1), opacity 0.25s ease;
+}
+.toast-msg.show { transform: none; opacity: 1; }
+.toast-msg.hide { transform: translateY(-12px) scale(0.94); opacity: 0; }
+.toast-msg::before {
+    content: "";
+    flex: 0 0 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: #7B47F5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23fff' d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/%3E%3C/svg%3E") center / 18px no-repeat;
+    box-shadow: 0 3px 0 var(--edge-primary), inset 0 2px 0 rgba(255, 255, 255, 0.28);
+}
+.toast-msg-text {
+    font-family: var(--font-game);
+    font-size: 0.92rem;
+    color: #F5F3FF;
+    padding-top: 0;
+}
+.toast-msg-close {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--dlg-border);
+    border-radius: 10px;
+    background: #1B1240;
+    color: #EDE9FE;
+}
+.toast-msg-close:hover { background: #1B1240; color: #fff; }
+.toast-msg::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: 14px;
+    right: 14px;
+    bottom: 9px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.35);
+}
+.toast-msg-progress {
+    --bar-w: calc(100% - 28px);   /* lebar penuh bar; dipakai juga oleh @keyframes toastProgress (style.css) */
+    z-index: 1;
+    left: 14px;
+    bottom: 9px;
+    width: var(--bar-w);
+    height: 6px;
+    border-radius: 999px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+
+
+/* ---------- 13. LAYAR LOADING AWAL ------------------------------------- */
+/* Markup-nya full inline-style (bukan Tailwind), jadi semua override di sini
+   butuh !important supaya menang dari style="" bawaannya.
+   Revisi ke-2: orbit & percikan dibuang (ring-nya sendiri sudah melingkar,
+   jadi orbit terasa mubazir), angka persen disamakan dengan wordmark FLAG-X
+   (putih + bayangan ungu, bukan gradasi pelangi), dan latar yang tadinya
+   kosong sekarang diisi PARADE BENDERA: 8 kartu bendera CSS-only (gaya sama
+   dengan kartu di hero Home -- tepi putih, bayangan 3D) melintas diagonal di
+   belakang ring dengan kecepatan & delay beda-beda, redup supaya ring tetap
+   jadi pusat perhatian. Perlu 1 blok HTML tambahan, lihat catatan di chat. */
+#app-loading-screen {
+    position: fixed !important;
+    overflow: hidden;
+    background-color: var(--bg-color-dark) !important;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1.5px, transparent 1.6px) !important;
+    background-size: 28px 28px !important;
+}
+/* sinar berputar pelan di seluruh layar (motif yang sama dgn Level-Up/Results) */
+#app-loading-screen::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 520px;
+    height: 520px;
+    margin: -260px 0 0 -260px;
+    background: repeating-conic-gradient(rgba(123, 71, 245, 0.09) 0deg 8deg, transparent 8deg 22deg);
+    -webkit-mask: radial-gradient(circle, #000 0%, transparent 60%);
+    mask: radial-gradient(circle, #000 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 1;
+    animation: hxLoadSpin 34s linear infinite;
+}
+/* glow lembut di belakang lencana */
+#app-loading-screen::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 190px;
+    height: 190px;
+    margin: -95px 0 0 -95px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(123, 71, 245, 0.22) 0%, rgba(236, 65, 177, 0.08) 45%, transparent 72%);
+    pointer-events: none;
+    z-index: 1;
+    animation: hxLoadBreath 3s ease-in-out infinite;
+}
+
+/* -- parade bendera di latar: 16 kartu, 3 tingkat ukuran (jauh/sedang/dekat).
+   PENEMPATAN (ukuran menentukan zona):
+   - besar (60-72px)  : zona atas & bawah saja, tidak lewat di belakang ring/persen
+   - sedang (34-52px) : zona atas/bawah, mengisi sela
+   - kecil (24-30px)  : boleh di pita tengah (kecil & samar)
+   - --e (fase awal) SUDAH DIATUR supaya 6 detik pertama merata -- tanpa
+     "lubang" besar di layar. Jangan diacak ulang sembarangan.
+   GERAK (2 lapis, pakai `transform` biasa -> aman di semua browser/WebView):
+   1) .hx-lf (pembawa, tak terlihat) : meluncur kiri -> kanan (hxLoadParade)
+   2) .hx-lf::before (kartu bendera) : jungkat-jungkit miring ↗ <-> ↘ sambil
+      naik-turun halus (hxFlagSway). Besar = pelan & sedikit, kecil = cepat & lebar.
+   Per bendera: --img = gambar bendera, --s = besar miring (+/- deg),
+   --sd = durasi 1x miring (detik), --r = kemiringan dasar (ikut arah drift). */
+#app-loading-screen .hx-load-parade {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+/* pembawa: cuma bertugas meluncur. Tampilan kartu ada di ::before */
+.hx-lf {
+    position: absolute;
+    top: var(--t);
+    left: -80px;
+    width: var(--w, 42px);
+    height: var(--h, 27px);
+    animation: hxLoadParade linear infinite;
+    animation-duration: var(--d);
+    animation-delay: var(--e);
+}
+/* kartu bendera: jungkat-jungkit + naik-turun */
+.hx-lf::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    opacity: var(--o, 0.42);
+    background-color: #fff;
+    background-image: var(--img);
+    background-size: 100% 100%;
+    animation: hxFlagSway var(--sd, 2s) ease-in-out infinite alternate;
+    animation-delay: var(--e);
+}
+@keyframes hxFlagSway {
+    0%   { transform: translateY(-4px) rotate(calc(var(--r, 0deg) - var(--s, 12deg))); }
+    100% { transform: translateY(4px)  rotate(calc(var(--r, 0deg) + var(--s, 12deg))); }
+}
+
+/* --d (durasi) tetap UNIK untuk ke-16 bendera (14s-29s, tanpa duplikat) --
+   dua elemen berdurasi sama terkunci fase & terus bersinggungan di titik yang
+   sama tiap siklus. Jangan disamakan. */
+/* zona ATAS (besar + sedang) */
+.hx-lf8  { --t: 3%;  --w: 38px; --h: 24px; --o: .44; --y: -1vh;  --d: 25s; --e: -2.8s;  --r: -3deg; --s: 15deg; --sd: 2.4s; --img: linear-gradient(180deg, #75AADB 33%, #fff 33% 66%, #75AADB 66%); }
+.hx-lf5  { --t: 8%;  --w: 60px; --h: 38px; --o: .58; --y: -2vh;  --d: 15s; --e: -5.8s;  --r: -3deg; --s: 11deg; --sd: 2.6s; --img: linear-gradient(90deg, #009246 33%, #fff 33% 66%, #CE2B37 66%); }
+.hx-lf4  { --t: 15%; --w: 48px; --h: 31px; --o: .48; --y: -2vh;  --d: 28s; --e: -21.6s; --r: -3deg; --s: 14deg; --sd: 2.7s; --img: linear-gradient(180deg, #000 33%, #DD0000 33% 66%, #FFCE00 66%); }
+.hx-lf6  { --t: 21%; --w: 72px; --h: 46px; --o: .64; --y: -3vh;  --d: 27s; --e: -2.3s;  --r: -3deg; --s: 10deg; --sd: 3.3s; --img: linear-gradient(180deg, #AA151B 25%, #F1BF00 25% 75%, #AA151B 75%); }
+.hx-lf15 { --t: 30%; --w: 40px; --h: 26px; --o: .46; --y: -4vh;  --d: 17s; --e: -7.6s;  --r: -3deg; --s: 15deg; --sd: 2.0s; --img: linear-gradient(90deg, #002B7F 33%, #FCD116 33% 66%, #CE1126 66%); }
+/* pita TENGAH (kecil & samar) */
+.hx-lf13 { --t: 32%; --w: 34px; --h: 22px; --o: .4;  --y: 4vh;   --d: 29s; --e: -21.1s; --r: 3deg;  --s: 16deg; --sd: 2.1s; --img: linear-gradient(90deg, #169B62 33%, #fff 33% 66%, #FF883E 66%); }
+.hx-lf1  { --t: 40%; --w: 26px; --h: 17px; --o: .3;  --y: -2vh;  --d: 14s; --e: -12.1s; --r: -3deg; --s: 20deg; --sd: 1.8s; --img: linear-gradient(90deg, #0055A4 33%, #fff 33% 66%, #EF4135 66%); }
+.hx-lf10 { --t: 44%; --w: 30px; --h: 19px; --o: .32; --y: 3vh;   --d: 22s; --e: -2.6s;  --r: 3deg;  --s: 18deg; --sd: 1.7s; --img: linear-gradient(180deg, #fff 50%, #DC143C 50%); }
+.hx-lf7  { --t: 50%; --w: 24px; --h: 15px; --o: .28; --y: 4vh;   --d: 26s; --e: -18.1s; --r: 3deg;  --s: 22deg; --sd: 1.6s; --img: linear-gradient(90deg, #008751 33%, #fff 33% 66%, #008751 66%); }
+.hx-lf16 { --t: 58%; --w: 28px; --h: 18px; --o: .29; --y: 2vh;   --d: 18s; --e: -14.1s; --r: 3deg;  --s: 19deg; --sd: 1.5s; --img: linear-gradient(180deg, #fff 33%, #00966E 33% 66%, #D62612 66%); }
+.hx-lf9  { --t: 62%; --w: 36px; --h: 23px; --o: .42; --y: 2vh;   --d: 21s; --e: -21.0s; --r: 3deg;  --s: 16deg; --sd: 1.9s; --img: linear-gradient(180deg, #AE1C28 33%, #fff 33% 66%, #21468B 66%); }
+/* zona BAWAH (besar + sedang) */
+.hx-lf12 { --t: 66%; --w: 64px; --h: 41px; --o: .56; --y: 4vh;   --d: 19s; --e: -8.8s;  --r: 3deg;  --s: 11deg; --sd: 2.8s; --img: linear-gradient(180deg, #FCD116 50%, #003893 50% 75%, #CE1126 75%); }
+.hx-lf2  { --t: 73%; --w: 52px; --h: 33px; --o: .52; --y: 5vh;   --d: 24s; --e: -1.7s;  --r: 3deg;  --s: 13deg; --sd: 2.5s; --img: linear-gradient(180deg, #CE1126 50%, #fff 50%); }
+.hx-lf14 { --t: 79%; --w: 68px; --h: 43px; --o: .6;  --y: 3vh;   --d: 23s; --e: -15.6s; --r: 3deg;  --s: 10deg; --sd: 3.0s; --img: linear-gradient(180deg, #ED2939 33%, #fff 33% 66%, #ED2939 66%); }
+.hx-lf11 { --t: 86%; --w: 50px; --h: 32px; --o: .54; --y: 3vh;   --d: 16s; --e: -15.4s; --r: 3deg;  --s: 13deg; --sd: 2.3s; --img: linear-gradient(90deg, #006847 33%, #fff 33% 66%, #CE1126 66%); }
+.hx-lf3  { --t: 92%; --w: 46px; --h: 29px; --o: .5;  --y: 2vh;   --d: 20s; --e: -6.2s;  --r: 3deg;  --s: 14deg; --sd: 2.2s; --img: radial-gradient(circle at 50% 50%, #BC002D 28%, #fff 29%); }
+
+.hx-load-parade { z-index: 0 !important; }
+.hx-flagpole-scene,
+.hx-load-banner,
+.hx-load-caption,
+#app-loading-screen > div:not(.hx-load-parade) {
+    position: relative;
+    z-index: 5 !important;
+}
+
+/* lingkaran track: lebih redup + sedikit lebih tebal, ring progres (gradasi) jadi menonjol */
+#app-loading-screen circle[stroke="var(--card-border-color)"] {
+    stroke: rgba(255, 255, 255, 0.1) !important;
+}
+#app-loading-screen circle {
+    stroke-width: 7 !important;
+}
+/* :not(.hx-load-parade) supaya selector ini TIDAK ikut menimpa <span> di
+   dalam wrapper parade (dia juga "div langsung di bawah #app-loading-screen",
+   makanya perlu dikecualikan eksplisit, kalau tidak lencana & bendera parade
+   akan rebutan gaya yang sama). */
+#app-loading-screen > div:not(.hx-load-parade) {
+    position: relative;
+    z-index: 2;
+}
+/* badge ikon bendera di tengah ring: koin 3D dengan kilau tipis */
+#app-loading-screen > div:not(.hx-load-parade) > span {
+    position: relative;
+    z-index: 1;
+    box-shadow:
+        0 5px 0 var(--edge-primary),
+        0 16px 26px -10px rgba(123, 71, 245, 0.6),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35) !important;
+    animation: hxLoadPop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both, hxLoadCoinPulse 2.4s ease-in-out 0.6s infinite;
+}
+#app-loading-screen > div:not(.hx-load-parade) > span i {
+    display: inline-block;
+    animation: hxLoadFlagWave 1.8s ease-in-out 0.4s infinite;
+}
+/* angka persen: disamakan dengan wordmark FLAG-X (putih -> lavender + bayangan ungu) */
+#app-loading-percent {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-game) !important;
+    font-weight: 700 !important;
+    font-size: 1.4rem !important;
+    letter-spacing: 0.03em !important;
+    background-image: linear-gradient(180deg, #FFFFFF 15%, #DCCBFF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    filter: drop-shadow(0 3px 0 #4A2AA6);
+}
+
+@keyframes hxLoadSpin {
+    to { transform: rotate(360deg); }
+}
+@keyframes hxLoadBreath {
+    0%, 100% { opacity: 0.7; transform: scale(0.92); }
+    50%      { opacity: 1; transform: scale(1.08); }
+}
+@keyframes hxLoadParade {
+    from { transform: translate(0, 0) rotate(var(--r)); }
+    to   { transform: translate(125vw, var(--y, -20vh)) rotate(var(--r)); }
+}
+@keyframes hxLoadPop {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+}
+@keyframes hxLoadCoinPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+}
+@keyframes hxLoadFlagWave {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(-10deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #app-loading-screen::before,
+    #app-loading-screen::after,
+    .hx-lf,
+    #app-loading-screen > div > span,
+    #app-loading-screen > div:not(.hx-load-parade) > span i {
+        animation: none !important;
+    }
+}
+
+
+/* ---------- 10. GERAK: hormati preferensi pengguna ------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    #options-container button,
+    .accent-card,
+    #nav-home i,
+    #profile-btn,
+    #notification-bell-btn,
+    #feedback-btn,
+    #scroll-to-top-btn {
+        transition: none !important;
+    }
+    .notif-dot { animation: none; }
+    .nav-item i,
+    .nav-item span { transition: none !important; }
+    .nav-item.active:not(#nav-home) i { animation: none; }
+    #hamburger-drawer.active #profile-panel,
+    #hamburger-drawer.active #settings-panel,
+    #hamburger-drawer.active #contact-panel { animation: none !important; }
+    .toast-msg,
+    .toast-msg.show,
+    .toast-msg.hide { transform: none !important; }
+    .modal > .card,
+    .bottom-sheet-panel,
+    .side-drawer-panel,
+    #level-up-modal > .card::before,
+    #streak-milestone-modal > .card::before,
+    #achievement-unlock-modal > .card::before { animation: none !important; }
+}
+
+
+/* ---------- 17. MODAL: ACHIEVEMENT UNLOCKED -------------------------------- */
+/* Kartu ungu pekat + sinar berputar + tombol emas dipakai bersama Level Up / Streak (selector di
+   bagian 14). Di sini hanya lencana heksagon besar, teks, dan pil hitungan. */
+.achv-modal-hex {
+    width: 92px;
+    height: 104px;
+    filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.3)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.45));
+    animation: hxAchvPop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 0.1s both;
+}
+.achv-modal-hex i { font-size: 2.4rem; }
+.achv-modal-hex--sm {
+    width: 44px;
+    height: 50px;
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.3));
+    animation-delay: calc(0.1s + var(--i, 0) * 70ms);
+}
+.achv-modal-hex--sm i { font-size: 1.05rem; }
+#achievement-unlock-modal .achv-hex-badge.unlocked .achv-hex-bg polygon {
+    fill: rgba(250, 204, 21, 0.28);
+    stroke: #FACC15;
+    stroke-width: 2px;
+}
+.achv-unlock-kicker {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #FDE047;
+}
+#achv-unlock-name {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #FDE047;
+    text-shadow: 0 3px 0 rgba(146, 64, 14, 0.9);
+    overflow-wrap: anywhere;
+}
+.achv-unlock-count {
+    display: inline-block;
+    margin: 0 0 20px;
+    padding: 3px 14px;
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    font-size: 12px;
+    font-weight: 700;
+    color: #DDD6FE;
+}
+.achv-unlock-count:empty { display: none; }
+@keyframes hxAchvPop {
+    from { opacity: 0; transform: scale(0.3) rotate(-20deg); }
+    to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .achv-modal-hex { animation: none; }
+}
+
+
+/* ---------- 18. PANEL KACA (tepi shiny) ----------------------------- */
+/* Pakai di HTML baru: <div class="hx-glass">...</div>
+   Elemen lama yang aturannya memakai ID (mis. #results-breakdown) tidak akan kalah dari class
+   ini, jadi untuk mereka pakai var(--glass-*) langsung (Langkah 4-5). */
+.hx-glass {
+    border: var(--glass-border);
+    border-radius: var(--glass-radius);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shine);
+}
