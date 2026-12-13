@@ -71,6 +71,7 @@ let powerUp5050Used = false;
 const POWERUP_5050_MAX_USES = 2;
 let powerUp5050Remaining = POWERUP_5050_MAX_USES;
 let leaderboardSortMode = 'xp';
+const LB_INVITE_MIN_PLAYERS = 10; // teks ajakan hilang setelah pemain >= angka ini (ganti 4 = hilang saat rank 4 terisi)
 let leaderboardAllData = [];
 let isLeaderboardLoading = false;
 let leaderboardBootHandled = false;
@@ -551,6 +552,7 @@ const translations = {
         setupSkillNoteExpert: "Mostly lesser-known flags, with a few popular ones mixed in. Look-alike options still appear.",      
         setupSkillNoteBonus: "Expert + Hard: +{pct}% XP on every correct answer.",
         setupStartBtn: "Start",
+        leaderboardInvite: "Invite your friends to play and fill the leaderboard!",
         // --- Starter Flags ---
         starterTitle: "Starter Flags",
         starterKicker: "New here?",
@@ -953,6 +955,7 @@ const translations = {
         setupSkillNoteExpert: "Sebagian besar bendera yang kurang dikenal, dengan sedikit yang populer. Opsi bendera mirip tetap muncul.",                
         setupSkillNoteBonus: "Jago + Sulit: +{pct}% XP di setiap jawaban benar.",
         setupStartBtn: "Mulai",
+        leaderboardInvite: "Ajak temanmu bermain untuk mengisi peringkat!",
         // --- Starter Flags ---
         starterTitle: "Starter Flags",
         starterKicker: "Baru di sini?",
@@ -1502,7 +1505,6 @@ const syncScoreToCloud = async (user) => {
         username: username,
         photoURL: user.photoURL,
         totalScore: finalScore,
-        email: user.email,
         lastActive: new Date(),
         streak: finalStreak,
         totalQuizzes: finalTotalQuizzes,
@@ -1611,7 +1613,7 @@ if (auth) {
             return;
         }
         // Admin-only Eruda dev console        
-        const ADMIN_UID = 'd06CnCTw9zQ0kFvh8PVKfRe6liX2';
+        const ADMIN_UID = 'wE4eP1X9iefGC6GnKIT101RqZk72';
         if (user.uid === ADMIN_UID && !window.eruda) {
             const s = document.createElement('script');
             s.src = 'https://cdn.jsdelivr.net/npm/eruda';
@@ -1880,6 +1882,9 @@ const loadLeaderboard = async () => {
     const listContainer = document.getElementById('leaderboard-list');
     if (!listContainer || isLeaderboardLoading) return; 
     isLeaderboardLoading = true;
+        const lbCardReset = listContainer.closest('.card');
+    if (lbCardReset) lbCardReset.style.display = '';
+    document.getElementById('leaderboard-invite')?.classList.add('hidden');
     if (!listContainer.querySelector('.skeleton-block')) {
         listContainer.innerHTML = renderLeaderboardSkeleton();
     }
@@ -1895,6 +1900,7 @@ const loadLeaderboard = async () => {
         renderLeaderboardRows(leaderboardAllData, leaderboardCurrentTab);
     } catch (error) {
         console.error("Leaderboard Error:", error);
+                document.getElementById('leaderboard-invite')?.classList.add('hidden');
         const podiumErrEl = document.getElementById('leaderboard-podium');
         if (podiumErrEl) podiumErrEl.innerHTML = '';
         listContainer.innerHTML = `
@@ -1962,6 +1968,9 @@ function renderLeaderboardRows(allData, tab) {
             requestAnimationFrame(() => listContainer.classList.add('active-slide'));
         });
         document.getElementById('leaderboard-login-btn')?.addEventListener('click', handleLogin);
+                const emptyCard = listContainer.closest('.card');
+        if (emptyCard) emptyCard.style.display = '';
+        document.getElementById('leaderboard-invite')?.classList.add('hidden');
         return;
     }
     renderLeaderboardPodium(data.slice(0, 3), tab);
@@ -2015,6 +2024,15 @@ function renderLeaderboardRows(allData, tab) {
             listContainer.insertAdjacentHTML('beforeend', buildRow(data[myIndex], myIndex + 1, true));
         }
     }
+        const lbCard = listContainer.closest('.card');
+    if (lbCard) {
+        const hasRows = data.length > 3
+            || !!listContainer.querySelector('.sticky')
+            || !!listContainer.querySelector('#leaderboard-login-btn');
+        lbCard.style.display = hasRows ? '' : 'none';
+    }
+    const inviteEl = document.getElementById('leaderboard-invite');
+    if (inviteEl) inviteEl.classList.toggle('hidden', !(data.length >= 1 && data.length < LB_INVITE_MIN_PLAYERS));
     requestAnimationFrame(() => {
         listContainer.style.transition = '';
         requestAnimationFrame(() => listContainer.classList.add('active-slide'));
@@ -5031,7 +5049,7 @@ async function registerFcmToken() {
             serviceWorkerRegistration: swReg
         });
         if (fcmToken && auth.currentUser) {
-            await setDoc(doc(db, "users", auth.currentUser.uid), {
+            await setDoc(doc(db, "users_private", auth.currentUser.uid), {
                 fcmToken      : fcmToken,
                 fcmUpdatedAt  : new Date(),
                 origin        : window.location.origin
