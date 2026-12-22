@@ -585,6 +585,13 @@ const translations = {
         starterStatFirst: "First try",
         starterStatRounds: "Rounds",
         starterCollection: "Your new flags",
+        starterHomeSubForfeit: "Tap to practice (no badge or XP)",
+        starterQuitTitle: "Leave Starter Flags?",
+        starterQuitDesc: "If you leave now, you'll lose your progress and you won't get:",
+        starterQuitBadge: "Your Rookie badge",
+        starterQuitNote: "You can always try Starter Flags again, but these rewards will no longer be available.",
+        starterQuitStay: "Keep playing",
+        starterQuitLeave: "Leave anyway",
         // --- Achievements ---
         achievementModalTitle: "Achievement Unlocked!",
         achievementsUnlockedMulti: "{n} achievements unlocked!",
@@ -988,6 +995,13 @@ const translations = {
         starterStatFirst: "Sekali coba",
         starterStatRounds: "Ronde",
         starterCollection: "Bendera barumu",
+        starterHomeSubForfeit: "Ketuk untuk latihan (tanpa lencana & XP)",
+        starterQuitTitle: "Keluar dari Starter Flags?",
+        starterQuitDesc: "Kalau keluar sekarang, progresmu akan hilang dan kamu tidak akan mendapatkan:",
+        starterQuitBadge: "Lencana Rookie",
+        starterQuitNote: "Starter Flags tetap bisa dimainkan lagi kapan saja, tapi hadiah ini tidak bisa didapatkan lagi.",
+        starterQuitStay: "Lanjut main",
+        starterQuitLeave: "Tetap keluar",
         // --- Achievements ---
         achievementModalTitle: "Pencapaian Terbuka!",
         achievementsUnlockedMulti: "{n} pencapaian terbuka!",
@@ -1498,6 +1512,7 @@ const syncScoreToCloud = async (user) => {
     // Rookie tersimpan di akun -> perangkat baru tidak bisa klaim +100 XP Starter Flags lagi
     if (finalAchievements.rookie) localStorage.setItem('flagx-starter-done', '1');
     else if (isAccountSwitch) localStorage.removeItem('flagx-starter-done');
+    if (isAccountSwitch) localStorage.removeItem('flagx-starter-forfeit');
     localStorage.setItem('flagx-last-uid', user.uid);
     if (totalscoreValueEl) totalscoreValueEl.textContent = formatXP(finalScore);
     updateLevelUI(finalScore);
@@ -1613,7 +1628,7 @@ if (auth) {
             return;
         }
         // Admin-only Eruda dev console        
-        const ADMIN_UID = 'wE4eP1X9iefGC6GnKIT101RqZk72';
+        const ADMIN_UID = 'd06CnCTw9zQ0kFvh8PVKfRe6liX2';
         if (user.uid === ADMIN_UID && !window.eruda) {
             const s = document.createElement('script');
             s.src = 'https://cdn.jsdelivr.net/npm/eruda';
@@ -1941,7 +1956,7 @@ function renderLeaderboardRows(allData, tab) {
                       .sort((a, b) => (b.weeklyScore || 0) - (a.weeklyScore || 0));
     }
     let html = '';
-    if (!auth || !auth.currentUser) {
+    if (!isRealUser(auth && auth.currentUser)) {
         html += `
             <div class="bg-[rgba(var(--primary-color-rgb),0.14)] p-4 m-2 rounded-lg border border-[var(--primary-color)] text-center flex flex-col items-center gap-2 shadow-[0_0_15px_rgba(var(--primary-color-rgb),0.2)] mb-4">
                 <p class="text-sm font-semibold text-[var(--text-color)]">${translations[settings.language].leaderboardGuestCTA}</p>
@@ -2037,7 +2052,7 @@ function renderLeaderboardRows(allData, tab) {
         listContainer.style.transition = '';
         requestAnimationFrame(() => listContainer.classList.add('active-slide'));
     });
-    if (!auth || !auth.currentUser) document.getElementById('leaderboard-login-btn')?.addEventListener('click', handleLogin);
+    if (!isRealUser(auth && auth.currentUser)) document.getElementById('leaderboard-login-btn')?.addEventListener('click', handleLogin);
     playLeaderboardReveal();
 }
 function setLeaderboardSort(mode) {
@@ -6195,9 +6210,13 @@ function starterFmt(key, vars = {}) {
 }
 
 // ---------------------------------------------------------------- tawaran otomatis
+// Keluar di tengah percobaan pertama (setelah konfirmasi) = badge Rookie & XP hangus
+const starterIsForfeited = () => localStorage.getItem('flagx-starter-forfeit') === '1'
+    && localStorage.getItem('flagx-starter-done') !== '1';
 function starterIsNewPlayer() {
     return parseInt(localStorage.getItem('flagx-totalquizzes') || 0) === 0
-        && localStorage.getItem('flagx-starter-done') !== '1';
+        && localStorage.getItem('flagx-starter-done') !== '1'
+        && !starterIsForfeited();
 }
 // true = tunda dulu (loading, modal lain, sedang kuis, atau sync akun cloud belum selesai)
 function starterOfferBlocked() {
@@ -6229,7 +6248,9 @@ function closeStarterOffer() {
     syncModalOpen();
 }
 function refreshStarterHomeCard() {
-    document.getElementById('starter-home-card')?.classList.toggle('is-done', localStorage.getItem('flagx-starter-done') === '1');
+    const card = document.getElementById('starter-home-card');
+    card?.classList.toggle('is-done', localStorage.getItem('flagx-starter-done') === '1');
+    card?.classList.toggle('is-forfeit', starterIsForfeited());
 }
 
 // ---------------------------------------------------------------- tema
@@ -6261,7 +6282,7 @@ function openStarterFlags() {
     starterState = {
         rounds, r: 0, view: 'learn', seen: new Set(), queue: [], current: null,
         mastered: 0, total: 0, firstTry: 0, locked: false, timer: null, result: null,
-        reward: localStorage.getItem('flagx-starter-done') !== '1'   // XP hanya sekali; setelah itu mode latihan
+        reward: localStorage.getItem('flagx-starter-done') !== '1' && !starterIsForfeited()   // selain itu: mode latihan
     };
     const cur = document.querySelector('.screen.active');
     starterReturnScreen = (cur && !STARTER_SCREEN_IDS.has(cur.id)) ? cur.id : 'home-screen';
@@ -6275,6 +6296,37 @@ function closeStarterFlags(to) {
     starterShareToken++;
     shareTextOverride = null;
     showScreen(to || starterReturnScreen || 'home-screen');
+}
+
+// ---------------------------------------------------------------- konfirmasi keluar (hanya saat reward masih bisa didapat)
+function requestCloseStarter() {
+    const s = starterState;
+    const modal = document.getElementById('starter-quit-modal');
+    if (!s || !s.reward || !modal) { closeStarterFlags(); return; }
+    clearTimeout(s.timer);   // tahan auto-lanjut selama popup terbuka
+    const set = (id, text) => { document.getElementById(id).textContent = text; };
+    set('starter-quit-title', starterTx('starterQuitTitle'));
+    set('starter-quit-desc', starterTx('starterQuitDesc'));
+    set('starter-quit-badge', starterTx('starterQuitBadge'));
+    set('starter-quit-xp', `+${STARTER_XP_REWARD} XP`);
+    set('starter-quit-note', starterTx('starterQuitNote'));
+    set('starter-quit-stay-btn', starterTx('starterQuitStay'));
+    set('starter-quit-leave-btn', starterTx('starterQuitLeave'));
+    modal.classList.add('active');
+    document.body.classList.add('modal-open');
+}
+function stayInStarter() {
+    closeSheet(document.getElementById('starter-quit-modal'));
+    // jawaban benar sedang menunggu pindah soal -> jalankan lagi timernya
+    if (starterState?.view === 'quiz' && document.querySelector('#starter-dock .sf-fb.is-good')) {
+        starterState.timer = setTimeout(advanceStarterQuestion, 800);
+    }
+}
+function leaveStarter() {
+    localStorage.setItem('flagx-starter-forfeit', '1');
+    closeSheet(document.getElementById('starter-quit-modal'));
+    closeStarterFlags();
+    refreshStarterHomeCard();
 }
 
 // ---------------------------------------------------------------- render: kerangka
@@ -6511,14 +6563,15 @@ function finishStarter() {
     const wasDone = localStorage.getItem('flagx-starter-done') === '1';
     const xpBefore = parseInt(localStorage.getItem('flagx-totalscore') || 0);
     let leveledTo = null;
-    if (!wasDone) {
+    const earned = s.reward && !wasDone;
+    if (earned) {
         localStorage.setItem('flagx-starter-done', '1');   // set DULU supaya tap ganda tidak bisa klaim 2x
         addToTotalScore(STARTER_XP_REWARD).catch(e => console.error('Starter XP sync error:', e));
         const from = calculateLevel(xpBefore), to = calculateLevel(xpBefore + STARTER_XP_REWARD);
         if (to > from) leveledTo = { from, to };
     }
     s.view = 'done';
-    s.result = { first: !wasDone, leveledTo, xpBefore, xpAfter: wasDone ? xpBefore : xpBefore + STARTER_XP_REWARD };
+    s.result = { first: earned, leveledTo, xpBefore, xpAfter: earned ? xpBefore + STARTER_XP_REWARD : xpBefore };
     renderStarterResult();
     showScreen('starter-result-screen');
     fireConfetti();
@@ -6539,6 +6592,7 @@ const STARTER_RESULT_TX = {
         replayTitle: 'Practice complete!',
         replayLabel: 'Practice mode',
         replaySub: 'XP already claimed',
+        forfeitSub: 'Rewards no longer available',
         collectionTip: '{n} of {total} country flags',
         cardTitle: "I'm a Rookie!",
         cardKicker: 'Flag-X · Starter Flags',
@@ -6560,6 +6614,7 @@ const STARTER_RESULT_TX = {
         replayTitle: 'Latihan selesai!',
         replayLabel: 'Mode latihan',
         replaySub: 'XP sudah diklaim',
+        forfeitSub: 'Hadiah sudah hangus',
         collectionTip: '{n} dari {total} bendera negara',
         cardTitle: 'Aku Rookie!',
         cardKicker: 'Flag-X · Starter Flags',
@@ -6688,7 +6743,7 @@ function renderStarterResult() {
                 <span class="sfr-ghost-ic"><i class="fa-solid fa-rotate-right"></i></span>
                 <div>
                     <strong>${escapeHTML(starterResultTx('replayLabel'))}</strong>
-                    <span class="sfr-ghost-sub">${escapeHTML(starterResultTx('replaySub'))}</span>
+                    <span class="sfr-ghost-sub">${escapeHTML(starterResultTx(starterIsForfeited() ? 'forfeitSub' : 'replaySub'))}</span>
                 </div>
             </div>
             <span class="sfr-xp sfr-xp--off">+0<small>XP</small></span>`;
@@ -6794,7 +6849,7 @@ function handleStarterClick(e) {
     switch (act.dataset.sfAct) {
         case 'quiz': startStarterQuiz(); break;
         case 'continue': advanceStarterQuestion(); break;
-        case 'close': closeStarterFlags(); break;
+        case 'close': requestCloseStarter(); break;
         case 'share': openStarterShare(); break;
         case 'classic':
             closeStarterFlags('quiz-modes-screen');
@@ -6808,7 +6863,9 @@ function handleStarterClick(e) {
 function initStarterFlags() {
     const on = (id, fn) => document.getElementById(id)?.addEventListener('click', fn);
     on('starter-home-card', () => openStarterFlags());
-    on('starter-close-btn', () => closeStarterFlags());
+    on('starter-close-btn', requestCloseStarter);
+    on('starter-quit-stay-btn', stayInStarter);
+    on('starter-quit-leave-btn', leaveStarter);
     on('starter-offer-start-btn', () => { closeStarterOffer(); openStarterFlags(); });
     on('starter-offer-skip-btn', () => { closeStarterOffer(); showToast(starterTx('starterSkipToast')); });
     ['starter-screen', 'starter-result-screen'].forEach(id => document.getElementById(id)?.addEventListener('click', handleStarterClick));

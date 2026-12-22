@@ -37,7 +37,7 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 const CACHE_NAME = 'flag-x-cache-final'; // Biarkan namanya tetap ini selamanya
-const IMAGE_CACHE_NAME = 'flag-x-images-v1';
+const IMAGE_CACHE_NAME = 'flag-x-images-v2';
 
 const ASSETS_TO_CACHE = [
   './',
