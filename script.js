@@ -12,8 +12,8 @@ import {
 } from './flagsData.js';
 import { libraryNotes, countrySelectionNotes } from './libraryNotes.js';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, addDoc, collection, query, orderBy, limit, getDocs, writeBatch, where, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, signInAnonymously, deleteUser, reauthenticateWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, addDoc, collection, query, orderBy, limit, getDocs, writeBatch, where, getCountFromServer, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 // ============================================================================
 // 2. FIREBASE CONFIGURATION & INITIALIZATION
@@ -459,6 +459,14 @@ const translations = {
         confirmLogoutTitle: "Log Out?",
         confirmLogoutDesc: "You'll need to log in again to save your progress to the leaderboard.",
         confirmLogoutBtn: "Yes, Log Out",
+        deleteAccountBtn: "Delete Account",
+        deleteAccountTitle: "Delete Account?",
+        deleteAccountDesc: "This permanently deletes your account, XP, streak, achievements, and leaderboard entry. You will be asked to sign in with Google again to confirm. This cannot be undone.",
+        deleteAccountConfirmBtn: "Yes, Delete",
+        accountDeleted: "Your account has been deleted.",
+        deleteAccountFailed: "Could not delete the account. Please try again.",
+        deleteAccountMismatch: "Please choose the same Google account you are logged in with.",
+        privacyPolicyLink: "Privacy Policy",
         overlayBlockedTitle: "Permission Blocked",
         overlayBlockedText: "It looks like another app running on your screen is preventing this permission popup from working properly. It's a safety measure to prevent anything from interfering behind the scenes.\n\nTry closing any floating bubbles or widgets first, then tap the bell icon to try again. Nothing floating around? Check your phone's app settings for anything with \"display over other apps\" enabled and turn it off if needed. Still stuck? A quick restart usually clears it up.",
         notifLaterBtn: "Maybe Later",
@@ -869,6 +877,14 @@ const translations = {
         confirmLogoutTitle: "Keluar Akun?",
         confirmLogoutDesc: "Kamu perlu masuk kembali untuk menyimpan progres ke papan peringkat.",
         confirmLogoutBtn: "Ya, Keluar",
+        deleteAccountBtn: "Hapus Akun",
+        deleteAccountTitle: "Hapus Akun?",
+        deleteAccountDesc: "Ini menghapus permanen akun, XP, streak, pencapaian, dan entri papan peringkatmu. Kamu akan diminta login dengan Google lagi sebagai konfirmasi. Tindakan ini tidak bisa dibatalkan.",
+        deleteAccountConfirmBtn: "Ya, Hapus",
+        accountDeleted: "Akunmu sudah dihapus.",
+        deleteAccountFailed: "Akun gagal dihapus. Coba lagi.",
+        deleteAccountMismatch: "Pilih akun Google yang sama dengan yang sedang kamu pakai.",
+        privacyPolicyLink: "Kebijakan Privasi",
         overlayBlockedTitle: "Izin Diblokir",
         overlayBlockedText: "Sepertinya ada aplikasi lain yang aktif di layarmu sehingga pop-up izin ini tidak dapat berfungsi dengan semestinya. Ini merupakan langkah pengamanan untuk mencegah aplikasi lain mengganggu proses tersebut.\n\nCoba tutup bubble atau widget melayang yang sedang aktif, lalu ketuk ikon lonceng untuk mencoba lagi. Tidak ada yang melayang? Periksa pengaturan aplikasi di HP-mu dan cari aplikasi yang memiliki izin \"tampil di atas aplikasi lain\", lalu matikan jika diperlukan. Masih belum berhasil? Coba restart HP-mu—biasanya cara ini dapat mengatasinya.",
         notifLaterBtn: "Nanti Saja",
@@ -1457,6 +1473,26 @@ const handleLogout = async () => {
     } catch (error) {
         console.error("Logout Error:", error);
         alert("Logout failed, please try again.");
+    }
+};
+const DELETABLE_LOCAL_KEYS = ['flagx-totalscore', 'flagx-streak', 'flagx-last-played', 'flagx-beststreak', 'flagx-totalquizzes', 'flagx-lifetimecorrect', 'flagx-lifetimeattempted', 'flagx-perfectquizzes', 'flagx-achievements', 'flagx-last-uid', 'flagx-starter-done', 'flagx-starter-offered', 'flagx-starter-forfeit', 'flagx-daily-date', 'cachedProfilePic'];
+const handleDeleteAccount = async () => {
+    const lang = settings.language;
+    const user = auth && auth.currentUser;
+    if (!isRealUser(user)) return;
+    try {
+        await reauthenticateWithPopup(user, googleProvider);   // Firebase mewajibkan login ulang sebelum akun dihapus
+        const uid = user.uid;
+        await deleteDoc(doc(db, "users_private", uid));
+        await deleteDoc(doc(db, "users", uid));
+        await deleteUser(user);
+        DELETABLE_LOCAL_KEYS.forEach(k => localStorage.removeItem(k));
+        showToast(translations[lang].accountDeleted);
+        setTimeout(() => window.location.reload(), 1200);
+    } catch (error) {
+        console.error("Delete account error:", error);
+        if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') return;
+        showToast(error.code === 'auth/user-mismatch' ? translations[lang].deleteAccountMismatch : translations[lang].deleteAccountFailed);
     }
 };
 const syncScoreToCloud = async (user) => {
@@ -6918,6 +6954,16 @@ function setupEventListeners() {
             desc: translations[lang].confirmLogoutDesc,
             confirmLabel: translations[lang].confirmLogoutBtn,
             onConfirm: handleLogout
+        });
+    });
+        document.getElementById('delete-account-btn')?.addEventListener('click', () => {
+        const lang = settings.language;
+        openConfirmActionModal({
+            icon: 'fa-trash-can',
+            title: translations[lang].deleteAccountTitle,
+            desc: translations[lang].deleteAccountDesc,
+            confirmLabel: translations[lang].deleteAccountConfirmBtn,
+            onConfirm: handleDeleteAccount
         });
     });
     document.getElementById('confirm-action-yes-btn')?.addEventListener('click', () => {
